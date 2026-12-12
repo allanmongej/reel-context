@@ -8,7 +8,9 @@ env.backends.onnx.wasm.wasmPaths = {
 };
 self.onmessage = async ({ data: { audio, language } }) => {
   try {
-    self.postMessage({ status: "Preparando Whisper en tu dispositivo…" });
+    self.postMessage({
+      status: "Preparando la transcripción en tu dispositivo…",
+    });
     const transcribe = await pipeline(
       "automatic-speech-recognition",
       "Xenova/whisper-base",
@@ -35,7 +37,7 @@ self.onmessage = async ({ data: { audio, language } }) => {
       }));
     self.postMessage({ segments });
   } catch (error) {
-    console.warn("No fue posible iniciar Whisper", error.message);
+    console.warn("No se pudo iniciar la transcripción", error.message);
     self.postMessage({ error: true });
   }
 };

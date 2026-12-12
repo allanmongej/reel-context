@@ -239,7 +239,7 @@ function speech(data, panel, done) {
   const hint = document.createElement("p");
   hint.setAttribute("role", "status");
   hint.textContent =
-    "Whisper Base transcribe en tu navegador. La primera vez descarga el modelo y el motor (aprox. 105 MB). El audio se queda en tu dispositivo.";
+    "La voz se transcribe en tu navegador. La primera vez se descargan unos 105 MB. El audio se queda en tu dispositivo.";
   const button = document.createElement("button");
   button.className = "primary";
   button.textContent = "Transcribir en este dispositivo";

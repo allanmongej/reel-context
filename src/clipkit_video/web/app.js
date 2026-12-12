@@ -127,7 +127,7 @@ function transcript() {
         "p",
         result.transcription.status === "no_audio"
           ? "Este video no tiene audio. Podés explorar la edición en Técnicas."
-          : "Whisper no encontró voz en este video.",
+          : "No se detectó voz en este video.",
       ),
     );
   }
@@ -318,7 +318,7 @@ async function processVideo(path, body, headers = {}) {
         ? "Cerrando el video…"
         : hosted || path === "/session"
           ? "Preparando el video…"
-          : "Analizando imagen y voz en tu equipo. La primera vez se descarga Whisper.";
+          : "Analizando imagen y voz en tu equipo. La primera vez se descarga el modelo de transcripción.";
   try {
     let data;
     if (hosted) {

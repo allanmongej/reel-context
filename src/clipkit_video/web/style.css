@@ -80,7 +80,6 @@ select {
 }
 button,
 .button,
-nav a,
 .action,
 .privacy {
   display: inline-flex;
@@ -89,8 +88,7 @@ nav a,
   justify-content: center;
 }
 button,
-.button,
-nav a {
+.button {
   font-weight: 750;
   font-size: 0.92rem;
   cursor: pointer;
@@ -99,8 +97,7 @@ nav a {
   border-radius: 10px;
   text-decoration: none;
 }
-button:hover,
-nav a:hover {
+button:hover {
   color: var(--violet-ink);
 }
 .primary {
@@ -176,7 +173,6 @@ nav strong {
   margin-right: auto;
   font-weight: 800;
 }
-nav a,
 #help {
   color: #49475f;
 }
@@ -701,7 +697,6 @@ dialog form {
     width: 24px;
     height: 24px;
   }
-  nav a span,
   #help svg,
   .play {
     display: none;

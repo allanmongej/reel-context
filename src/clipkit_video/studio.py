@@ -241,7 +241,7 @@ class Handler(BaseHTTPRequestHandler):
             message = {
                 "download_failed": "El proveedor rechazó la descarga. Probá con el archivo local.",
                 "video_processing_failed": "No pudimos leer ese video. Probá con MP4, MOV o WebM.",
-                "transcription_failed": "Whisper no pudo transcribir. La primera descarga requiere internet.",
+                "transcription_failed": "No se pudo transcribir el audio. La primera descarga requiere internet.",
             }.get(error.code, str(error))
             self.reply(400, message)
         except (ValueError, OSError):

@@ -16,5 +16,7 @@ assets inside src/clipkit_video/web and include them in wheel verification.
 - The consuming agent extracts ideas, combines them with the user's thoughts, and saves
   creative work only in the destination specified by the user. Keep the source link.
 - Transcription must work locally without cloud credentials or paid API calls.
-- The hosted build is static. Keep user files, transcription and exports in the browser.
+- Vercel serves static assets. Keep original files, audio, basic analysis and exports in the browser.
+  Only explicit opt-in sends the preview sheet and timing data to Workers AI.
+  Transcript excerpts require separate opt-in. Keep daily caps in D1.
   Run the hosted tests and build in README.md. Check changes to the shared UI on both surfaces.

@@ -39,6 +39,16 @@
           Pegá el enlace de un video y obtené las técnicas y un prompt para
           recrear la edición.
         </p>
+        <div id="quota" class="hosted" role="status">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM19 2V8M16 5H22"
+            />
+          </svg>
+          <span data-quota
+            >100 análisis con IA al día para toda la comunidad</span
+          >
+        </div>
         <div id="drop">
           <form id="form">
             <label for="url" class="sr">Enlace al video</label>
@@ -114,7 +124,7 @@
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <rect x="5" y="10" width="14" height="11" rx="2" />
             <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" /></svg
-          >Tu video se analiza en este dispositivo.
+          >El análisis básico se hace en tu dispositivo.
         </p>
       </section>
 
@@ -131,6 +141,9 @@
           >
           <button id="clear">Eliminar video</button>
           <div class="exports">
+            <button id="openAI" class="hosted" aria-haspopup="dialog">
+              Analizar con IA
+            </button>
             <button id="quick" class="primary">Copiar prompt</button>
             <a id="download" download class="button"
               ><svg viewBox="0 0 24 24">
@@ -253,12 +266,64 @@
         cerrar el servidor.
       </p>
       <p class="hosted">
-        Al recargar la página se descarta el análisis.
+        El análisis con IA es opcional y usa seis fotogramas, las marcas de
+        edición y, si lo elegís, un extracto de la transcripción. Para controlar
+        el cupo guardamos un identificador diario de tu red. Al recargar la
+        página se descarta el análisis.
         <a href="licenses.txt" target="_blank" rel="noreferrer"
           >Créditos y licencias</a
         >
       </p>
       <form method="dialog"><button class="primary">Entendido</button></form>
+    </dialog>
+    <dialog id="reviewAI" aria-labelledby="aiTitle">
+      <div class="aiTop">
+        <h2 id="aiTitle">Análisis con IA</h2>
+        <form method="dialog">
+          <button aria-label="Cerrar análisis">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M6 6l12 12M6 18L18 6" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <p data-quota>100 análisis con IA por día para toda la comunidad</p>
+      <div id="aiConsent">
+        <p>
+          Recibí una lectura del estilo visual y un prompt para recrearlo con tu
+          propio tema.
+        </p>
+        <canvas
+          id="sheet"
+          width="768"
+          height="432"
+          aria-label="Seis fotogramas del video completo que se enviarán para el análisis"
+        ></canvas>
+        <label id="aiVoice"
+          ><input type="checkbox" id="includeVoice" /> Incluir un extracto de la
+          transcripción</label
+        >
+        <p id="aiDisclosure">
+          Al continuar, enviás estos seis fotogramas del video completo y las
+          marcas de edición a Cloudflare. El audio y el archivo original quedan
+          en tu dispositivo.
+        </p>
+        <p>
+          Hasta 3 intentos por red al día. Cada envío usa un cupo, incluso si
+          falla.
+        </p>
+        <button id="runAI" class="primary" aria-describedby="aiDisclosure">
+          Usar 1 cupo y analizar
+        </button>
+      </div>
+      <p id="aiState" role="status"></p>
+      <div id="aiResult" hidden>
+        <h3>Estilo y ritmo</h3>
+        <p id="aiAnalysis"></p>
+        <h3>Prompt para tu video</h3>
+        <p id="aiPrompt"></p>
+        <button class="primary" id="copyAI">Copiar prompt de IA</button>
+      </div>
     </dialog>
   </body>
 </html>

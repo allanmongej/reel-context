@@ -16,7 +16,7 @@ Pasar de un video a una referencia verificable. El usuario puede revisar un cort
 
 ## Operating Context
 
-El estudio se usa en computadora y navegador móvil. La edición pública procesa en la pestaña. La edición local usa el servidor Python en la computadora del usuario.
+El estudio se usa en computadora y navegador móvil. La edición pública procesa el video en la pestaña. El análisis opcional con IA usa seis fotogramas y datos de edición, con un extracto de voz solo si se autoriza. La edición local usa el servidor Python en la computadora del usuario.
 
 ## Capabilities and Constraints
 

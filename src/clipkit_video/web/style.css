@@ -825,3 +825,81 @@ dialog form {
     padding: 20px;
   }
 }
+#quota {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: -12px auto 24px;
+  color: var(--violet-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+#openAI {
+  color: var(--violet-ink);
+  background: white;
+  padding: 0 14px;
+  border: 1px solid #b6a9fb;
+}
+#openAI:hover {
+  background: var(--wash);
+}
+.aiTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.aiTop form {
+  margin: 0;
+}
+#reviewAI [data-quota] {
+  color: var(--violet-ink);
+  font-weight: 700;
+}
+#sheet {
+  width: 100%;
+  display: block;
+  margin-top: 16px;
+  border-radius: 8px;
+}
+#aiVoice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+}
+#aiVoice input {
+  height: 20px;
+  width: 20px;
+  flex: none;
+}
+#aiConsent #aiDisclosure,
+#aiDisclosure + p {
+  font-size: 0.86rem;
+}
+#runAI,
+#copyAI {
+  margin-top: 16px;
+  width: 100%;
+}
+#aiResult p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+#aiState:empty {
+  display: none;
+}
+@media (max-width: 630px) {
+  #openAI {
+    width: 100%;
+  }
+  #quota {
+    font-size: 0.84rem;
+    margin: 0 auto 20px;
+  }
+  #entry:has(#quota:not([hidden])) h1 + p {
+    margin-bottom: 14px;
+  }
+}

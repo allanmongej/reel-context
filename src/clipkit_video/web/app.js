@@ -35,7 +35,7 @@ function tab(page) {
   }
 }
 for (const button of tabs) button.onclick = () => tab(button.dataset.page);
-$("#help").onclick = () => $("dialog").showModal();
+$("#help").onclick = () => $("#how").closest("dialog").showModal();
 
 function jump(time) {
   video.pause();
@@ -236,6 +236,7 @@ $("#copy").onclick = $("#quick").onclick = async () => {
 function display(data) {
   browserEngine?.release(result);
   result = data;
+  assistant?.setVideo(data);
   base = "/media/" + data.id + "/";
   const sample = data.id === "sample";
   $("#desk").hidden = false;
@@ -276,6 +277,7 @@ function display(data) {
 }
 
 function resetStudio() {
+  assistant?.setVideo(null);
   browserEngine?.release(result);
   result = contextText = null;
   video.removeAttribute("src");
@@ -411,4 +413,18 @@ drop.ondrop = (event) => {
 };
 $("#demo").onclick = () => processVideo("/session");
 $("#clear").onclick = () => processVideo("/clear", "");
+let assistant;
 if (!hosted) processVideo("/current");
+else {
+  $("#openAI").disabled = true;
+  import("./assistant.js")
+    .then(({ createAssistant }) => {
+      assistant = createAssistant();
+      if (result) assistant.setVideo(result);
+      $("#openAI").disabled = false;
+    })
+    .catch(() => {
+      $("#openAI").hidden = true;
+      $("#quota").hidden = true;
+    });
+}

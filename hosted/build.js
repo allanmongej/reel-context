@@ -30,6 +30,7 @@ await build({
   target: "es2022",
   legalComments: "inline",
 });
+copyFileSync("assistant.js", "dist/assistant.js");
 copyFileSync("speech.js", "dist/speech.js");
 for (const file of [
   "transformers.min.js",

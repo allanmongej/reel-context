@@ -257,10 +257,10 @@ sea necesaria para reproducir el comportamiento.
 ## Edición web pública
 
 Para un sitio estático con HTTPS, el directorio `hosted/` reutiliza la interfaz
-del estudio. Todo el trabajo multimedia sucede en cada navegador. La web admite
+del estudio. El análisis básico se ejecuta en el navegador. La web admite
 un video compatible con WebCodecs por vez, de hasta 90 segundos, 64 MB y 4K.
 Permite abrir archivos y enlaces HTTPS directos con CORS. Para páginas de redes
-sociales usá la versión local con yt-dlp. No hay un proxy ni un servidor de inferencia.
+sociales usá la versión local con yt-dlp. El servicio de IA no descarga videos.
 
 Elegí el idioma en Transcripción para correr Whisper Base cuantizado en un worker.
 Solo al pedirlo se descarga el motor y el modelo (aproximadamente 105 MB entre ambos,
@@ -280,3 +280,26 @@ python3 -m http.server 8804 --bind 127.0.0.1 --directory hosted/dist
 Vercel sirve solo `hosted/dist` según `vercel.json`. Las dependencias y los
 archivos de ejemplo se preparan durante la compilación. El sitio público no
 debe exponer el servidor Python del estudio local.
+
+### Análisis opcional con IA
+
+En [ClipKit](https://clipkit.chirripo.studio/), abrí **Analizar con IA** para revisar seis
+fotogramas del video completo. Solo al confirmar se envían esa imagen, el formato,
+la duración, los tiempos y hasta 24 marcas de edición. Incluir un extracto de voz
+(hasta 1500 bytes) es opcional. El audio, el título, la URL y el video no se envían.
+El resultado combina una interpretación visual y un prompt con marcas calculadas
+localmente. Los intervalos personalizados siguen usando el prompt básico.
+
+El Worker en `hosted/worker/index.js` usa Workers AI (binding `AI`, Gemma 4)
+y D1 (binding `DB`, aplicar `hosted/worker/schema.sql`). Al desplegar una copia,
+usá tus propios orígenes en el Worker y configurá su URL en `hosted/assistant.js`.
+La edición Python nunca solicita este servicio. Para probar la web localmente,
+el análisis básico también funciona sin un Worker autorizado.
+
+El presupuesto se reserva con una escritura condicional antes de invocar el modelo.
+Hay hasta 100 intentos por día UTC, 3 por IP, una imagen de 768 × 432 y hasta 700
+tokens de salida por solicitud. El cupo se consulta al cargar y antes de confirmar.
+Un fallo posterior a reservar consume el intento. D1 guarda el día y un resumen
+criptográfico de la IP con sal diaria. El primer envío de un día nuevo limpia
+los registros anteriores. No guardamos entradas ni respuestas en la base.
+La cuota gratuita de Cloudflare se comparte con el resto de la cuenta.

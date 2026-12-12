@@ -58,6 +58,14 @@ class StudioTest(unittest.TestCase):
         self.assertEqual(self.request("/upload", b"#EXTM3U\nfile:///etc/hosts")[0], 400)
         self.assertEqual(self.request("/../pyproject.toml")[0], 404)
 
+    def test_open_without_preparing_sample(self):
+        self.assertEqual(self.request("/current"), (200, b"null"))
+        self.assertIsNone(self.server.sample)
+        self.assertTrue(self.request("/preview.jpg")[1].startswith(b"\xff\xd8"))
+        self.assertTrue(self.request("/manrope.woff2")[1].startswith(b"wOF2"))
+        self.assertEqual(json.loads(self.request("/session")[1])["id"], "sample")
+        self.assertEqual(self.request("/current"), (200, b"null"))
+
     def test_upload_scrub_export_and_clear(self):
         path = self.root / "fixture.mp4"
         ffmpeg_run(
@@ -80,6 +88,7 @@ class StudioTest(unittest.TestCase):
         status, body = self.request("/upload", path.read_bytes(), **{"X-Filename": "clip.mp4"})
         self.assertEqual(status, 200, body[:200])
         result = json.loads(body)
+        self.assertEqual(json.loads(self.request("/current")[1]), result)
         self.assertNotIn(str(self.root), body.decode())
         self.assertEqual(result["transcription"]["status"], "no_audio")
         self.assertTrue(any(e["kind"] == "cut" and abs(e["time"] - 2) < 0.15 for e in result["events"]))
@@ -100,6 +109,7 @@ class StudioTest(unittest.TestCase):
                 self.assertTrue(archive.read(frame["path"]).startswith(b"\xff\xd8"))
         self.assertEqual(self.request("/clear", b"")[0], 200)
         self.assertEqual(self.request(base + "video.mp4")[0], 404)
+        self.assertEqual(self.request("/current"), (200, b"null"))
 
     def test_technique_evidence_and_portable_text(self):
         from clipkit_video.export import package

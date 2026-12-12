@@ -1,82 +1,159 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-edition="local">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>ClipKit · Análisis de video</title>
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="style.css" />
-    <!-- engine -->
-    <script src="app.js" defer></script>
+    <link
+      rel="preload"
+      href="manrope.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script src="app.js" type="module"></script>
   </head>
   <body>
     <header>
       <nav>
-        <strong><img src="icon.svg" alt="" width="31" />ClipKit</strong>
-        <span class="local">Procesamiento local</span>
-        <button id="help">
-          <span aria-hidden="true">?</span> Cómo funciona
+        <strong
+          ><img src="icon.svg" alt="" width="30" height="30" />ClipKit</strong
+        >
+        <button id="help" aria-haspopup="dialog">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path
+              d="M9.4 9a2.65 2.65 0 1 1 4 2.3Q12 12 12 13.5M12 16.5v.1"
+            /></svg
+          >Cómo funciona
         </button>
+        <a
+          href="https://github.com/allanmongej/reel-context"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="GitHub"
+          ><svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M9 21v-3c-4 1.2-4-2-6-2.6M15 21v-3.5a3 3 0 0 0-.8-2.1C17.7 15 21 14 21 8.7a5 5 0 0 0-1.5-3.6c.2-.8.2-2-.2-3.1-1.5 0-3.4 1-4.2 1.6a14 14 0 0 0-6.2 0C8 3 6.2 2 4.7 2c-.4 1.1-.4 2.3-.2 3.1A5 5 0 0 0 3 8.7c0 5.3 3.3 6.3 6.8 6.7a3 3 0 0 0-.8 2.1v1"
+            /></svg
+          ><span>GitHub</span></a
+        >
       </nav>
     </header>
     <main>
-      <section class="start">
-        <h1>Descubrí cómo <em>se hizo.</em></h1>
+      <div id="status" role="status"></div>
+      <section id="entry">
+        <h1>Descubrí cómo se editó</h1>
         <p>
-          Explorá la edición de un video y llevá su contexto a tu agente de IA.
+          Pegá el enlace de un video y obtené las técnicas y un prompt para
+          recrear la edición.
         </p>
-        <form id="form">
-          <label for="url" class="sr">Enlace al video</label>
-          <svg viewBox="0 0 24 24">
-            <path
-              d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-2 2M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l2-2"
+        <div id="drop">
+          <form id="form">
+            <label for="url" class="sr">Enlace al video</label>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-2 2M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l2-2"
+              />
+            </svg>
+            <input
+              id="url"
+              type="url"
+              placeholder="Pegá un enlace directo al video"
+              autocomplete="off"
+              aria-describedby="provider"
+              required
             />
-          </svg>
-          <input
-            id="url"
-            type="url"
-            placeholder="Pegá el enlace de un video"
-            autocomplete="off"
-            required
-          />
-          <button class="primary">
-            Analizar
-            <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
-          </button>
-        </form>
-        <div class="sources">
-          <span>YouTube · Instagram · TikTok · X · Vimeo</span>
-          <button id="upload">
-            <svg viewBox="0 0 24 24">
-              <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" /></svg
-            >Subir archivo
-          </button>
-          <input
-            hidden
-            type="file"
-            id="file"
-            accept="video/mp4,video/quicktime,video/webm,.mov,.m4v"
-          />
+            <button class="primary">
+              Analizar<svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 12h16m-7-7 7 7-7 7" />
+              </svg>
+            </button>
+          </form>
+          <small id="provider"
+            ><span class="hosted"
+              >Usá un enlace directo a MP4 o WebM. Para redes sociales,
+              <a
+                href="https://github.com/allanmongej/reel-context/tree/feat/video-workbench"
+                target="_blank"
+                rel="noreferrer"
+                >usá ClipKit local</a
+              >.</span
+            ><span class="local"
+              >YouTube, Instagram, TikTok, X o Vimeo.</span
+            ></small
+          >
+          <div class="alternative">
+            <button id="upload" aria-describedby="limits">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"
+                /></svg
+              >Elegir archivo
+            </button>
+            <input
+              hidden
+              type="file"
+              id="file"
+              accept="video/mp4,video/quicktime,video/webm,.mov,.m4v"
+            />
+            <small id="limits"
+              ><span class="hosted">MP4 o WebM · Hasta 90 s y 64 MB</span
+              ><span class="local"
+                >MP4, MOV o WebM · Hasta 5 min y 200 MB</span
+              ></small
+            >
+          </div>
         </div>
-        <div id="status" role="status"></div>
+        <button id="demo">
+          <span class="strip" aria-hidden="true"
+            ><span><img src="preview.jpg" alt="" /><time>00:00</time></span
+            ><span><img src="preview.jpg" alt="" /><time>00:03</time></span
+            ><span><img src="preview.jpg" alt="" /><time>00:06</time></span
+            ><span
+              ><img src="preview.jpg" alt="" /><time>00:09</time></span
+            ></span
+          >
+          <span class="caption"
+            ><svg class="play" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M7 4 20 12 7 20Z" /></svg
+            ><span>Erupciones solares<small>NASA / SDO · 12 s</small></span>
+            <span class="action"
+              >Probar ejemplo
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 12h16m-7-7 7 7-7 7" /></svg></span
+          ></span>
+        </button>
+        <p class="privacy">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <rect x="5" y="10" width="14" height="11" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" /></svg
+          >Tu video se analiza en este dispositivo.
+        </p>
       </section>
+
       <section id="desk" hidden>
         <div class="bar">
-          <span id="badge">EJEMPLO</span>
-          <h2 id="title"></h2>
+          <span id="badge">Ejemplo</span>
+          <h1 id="title" tabindex="-1"></h1>
           <a
             id="credit"
             href="https://svs.gsfc.nasa.gov/14536/"
             target="_blank"
             rel="noreferrer"
-            >NASA / SDO ↗</a
+            >NASA / SDO</a
           >
-          <button id="clear" hidden>Eliminar video</button>
-          <a id="download" download class="button"
-            ><svg viewBox="0 0 24 24">
-              <path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
-            >Exportar ZIP</a
-          >
+          <button id="clear">Eliminar video</button>
+          <div class="exports">
+            <button id="quick" class="primary">Copiar prompt</button>
+            <a id="download" download class="button"
+              ><svg viewBox="0 0 24 24">
+                <path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+              ><span>Exportar ZIP</span></a
+            >
+          </div>
         </div>
         <div class="workspace">
           <div class="screen">
@@ -93,6 +170,8 @@
               </div>
               <div id="rail">
                 <div id="frames"></div>
+                <div id="range" hidden aria-hidden="true"></div>
+                <div id="markers" aria-hidden="true"></div>
                 <input
                   type="range"
                   min="0"
@@ -110,7 +189,7 @@
               <button data-page="voice" aria-pressed="false">
                 Transcripción
               </button>
-              <button data-page="context" aria-pressed="false">Contexto</button>
+              <button data-page="context" aria-pressed="false">Prompt</button>
             </div>
             <div id="tech" class="page">
               <div id="moments"></div>
@@ -120,10 +199,10 @@
             </div>
             <div class="page" id="voice" hidden></div>
             <div class="page" id="context" hidden>
-              <h3>Contexto para tu agente</h3>
+              <h2>Prompt para replicar la edición</h2>
               <p>
-                Elegí un intervalo en segundos. El ZIP incluye las imágenes, las
-                técnicas y la voz en Markdown y JSON.
+                Ajustá el intervalo en segundos para actualizar el prompt y el
+                ZIP.
               </p>
               <div class="interval">
                 <label
@@ -139,47 +218,66 @@
               <textarea
                 id="summary"
                 readonly
-                aria-label="Resumen de texto"
+                aria-label="Prompt de edición"
               ></textarea>
-              <button class="primary" id="copy">Copiar texto</button>
+              <button class="primary" id="copy">Copiar prompt</button>
             </div>
           </aside>
         </div>
       </section>
-      <footer>
-        <span>ClipKit · 0.2</span><span>Whisper + FFmpeg</span
-        ><a
-          href="https://github.com/allanmongej/reel-context"
-          target="_blank"
-          rel="noreferrer"
-          >GitHub ↗</a
-        >
-      </footer>
     </main>
     <dialog aria-labelledby="how">
       <h2 id="how">Cómo funciona ClipKit</h2>
-      <h3>1. Elegí un video</h3>
-      <p>
-        Pegá un enlace público individual o subí un MP4, MOV o WebM de hasta 5
-        minutos y 200 MB. Si la plataforma bloquea el enlace, usá un archivo que
-        tengas permiso para procesar.
+      <h3>1. Pegá un enlace o elegí un video</h3>
+      <p class="hosted">
+        Abrí un archivo MP4 o WebM de hasta 90 segundos y 64 MB. Los enlaces
+        deben apuntar directamente al archivo por HTTPS. El sitio de origen
+        recibe la solicitud y debe permitir el acceso desde otros sitios (CORS).
       </p>
-      <h3>2. Explorá un momento</h3>
+      <p class="hosted">
+        Para enlaces de YouTube, Instagram, TikTok, X o Vimeo, usá
+        <a
+          href="https://github.com/allanmongej/reel-context/tree/feat/video-workbench"
+          target="_blank"
+          rel="noreferrer"
+          >ClipKit local</a
+        >
+        o elegí un archivo autorizado.
+      </p>
+      <p class="local">
+        Pegá el enlace público de un video o abrí un MP4, MOV o WebM de hasta 5
+        minutos y 200 MB. El enlace contacta al proveedor. Si bloquea el acceso,
+        usá un archivo autorizado.
+      </p>
+      <h3>2. Revisá la edición</h3>
       <p>
-        Revisá los posibles cortes, destellos y fundidos. ClipKit compara 12
-        imágenes por segundo y puede confundir cambios de luz con edición.
+        ClipKit compara 12 imágenes por segundo. Seleccioná un corte, destello o
+        fundido para verlo en el video. Un cambio de luz puede parecer un efecto
+        de edición.
+      </p>
+      <p class="hosted">
+        Para reconocer la voz, abrí Transcripción. El modelo de Whisper se
+        descarga desde Hugging Face solo si lo pedís.
+      </p>
+      <p class="local">
         Whisper transcribe la voz en tu equipo. La primera vez descarga el
         modelo.
       </p>
-      <h3>3. Compartí el contexto</h3>
+      <h3>3. Exportá el contexto</h3>
       <p>
-        En Contexto, elegí el fragmento que querés llevar a tu agente. Exportá
-        el ZIP con Markdown, JSON y fotogramas. El video original queda fuera.
+        En Prompt, elegí el intervalo y copiá las instrucciones para recrear la
+        edición. El ZIP incluye Markdown, JSON y fotogramas. Una frase puede
+        extenderse fuera de la selección.
       </p>
-      <p>
-        Solo se mantiene un video local por sesión. Se elimina al reemplazarlo,
-        pulsar Eliminar video o cerrar el servidor. Los enlaces contactan al
-        proveedor. El ejemplo es un montaje sin audio de NASA Goddard / SDO.
+      <p class="local">
+        La sesión local conserva un video. Se elimina al pulsar Eliminar video o
+        cerrar el servidor.
+      </p>
+      <p class="hosted">
+        Al recargar la página se descarta el análisis.
+        <a href="licenses.txt" target="_blank" rel="noreferrer"
+          >Créditos y licencias</a
+        >
       </p>
       <form method="dialog"><button class="primary">Entendido</button></form>
     </dialog>

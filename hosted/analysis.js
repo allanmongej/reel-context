@@ -1,5 +1,6 @@
 import { zipSync, strToU8 } from "fflate";
 
+export class MediaError extends Error {}
 export const maxSize = 64 * 1024 * 1024;
 export function validateMedia(seconds, bytes, w, h) {
   if (!(
@@ -11,7 +12,7 @@ export function validateMedia(seconds, bytes, w, h) {
     h > 0 &&
     w * h <= 4096 * 2160
   ))
-    throw new Error(
+    throw new MediaError(
       "Elegí un video de hasta 90 segundos, 64 MB y resolución 4K.",
     );
 }
@@ -25,7 +26,7 @@ export function validLink(value) {
     !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(u.hostname) ||
     /\.(local|internal|localhost)$/.test(u.hostname)
   )
-    throw new Error("Usá un enlace HTTPS público a un archivo de video.");
+    throw new MediaError("Usá un enlace HTTPS público a un archivo de video.");
   return u;
 }
 export function detect(samples) {
@@ -81,7 +82,7 @@ export function detect(samples) {
 }
 export function createArchive(data, start, end, summary) {
   if (!(start >= 0 && start < end && end <= data.duration_seconds))
-    throw new Error("Revisá el intervalo.");
+    throw new MediaError("Revisá el intervalo.");
   const { source, width, height, duration_seconds, transcription } = data;
   const frames = data.frames.filter((f) => f.time >= start && f.time <= end);
   const context = {

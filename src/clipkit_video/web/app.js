@@ -1,5 +1,6 @@
-"use strict";
-const browserEngine = window.clipkitBrowser;
+import { editingPrompt } from "./prompt.mjs";
+const hosted = document.documentElement.dataset.edition === "browser";
+let browserEngine, contextText;
 const $ = (selector) => document.querySelector(selector);
 const video = $("video"),
   seek = $("#seek"),
@@ -26,6 +27,7 @@ function element(tag, text) {
 }
 
 function tab(page) {
+  $("#quick").hidden = page === "context";
   for (const button of tabs) {
     const active = button.dataset.page === page;
     button.setAttribute("aria-pressed", active);
@@ -33,7 +35,7 @@ function tab(page) {
   }
 }
 for (const button of tabs) button.onclick = () => tab(button.dataset.page);
-$("#help").onclick = () => $("#how").showModal();
+$("#help").onclick = () => $("dialog").showModal();
 
 function jump(time) {
   video.pause();
@@ -65,7 +67,7 @@ function techniques() {
     list.append(
       element(
         "p",
-        "Sin cortes, fundidos ni destellos claros. Podés revisar los fotogramas y exportar un fragmento en Contexto.",
+        "Sin cortes, fundidos ni destellos claros. Podés revisar los fotogramas y exportar un fragmento en Prompt.",
       ),
     );
   result.events.forEach((event, i) => {
@@ -79,14 +81,14 @@ function techniques() {
     toggle.setAttribute("aria-controls", details.id);
     toggle.setAttribute("aria-expanded", i === 0);
     details.hidden = i !== 0;
-    const study = element("button", "Ver contexto de este momento →");
+    const study = element("button", "Ver prompt de este momento");
     study.className = "study";
     study.onclick = () => {
       jump(event.time);
       $("#moment").click();
       tab("context");
       $("#context").scrollTop = 0;
-      $("#start").focus({ preventScroll: true });
+      $("#start").focus();
     };
     details.append(
       element("p", event.evidence),
@@ -94,9 +96,14 @@ function techniques() {
       study,
     );
     toggle.onclick = () => {
-      const alreadyHere = Math.abs(video.currentTime - event.time) < 0.1;
+      const previous = video.currentTime;
+      const expanded = !details.hidden;
+      for (const other of list.querySelectorAll("[aria-expanded=true]")) {
+        other.setAttribute("aria-expanded", "false");
+        other.nextElementSibling.hidden = true;
+      }
       jump(event.time);
-      details.hidden = alreadyHere && !details.hidden;
+      details.hidden = expanded && Math.abs(previous - event.time) < 0.1;
       toggle.setAttribute("aria-expanded", !details.hidden);
     };
     row.append(toggle, details);
@@ -148,8 +155,16 @@ function selection() {
     b = $("#end").valueAsNumber;
   const valid = a >= 0 && b > a && b <= result.duration_seconds;
   const link = $("#download");
-  $("#copy").disabled = !valid;
-  $("#copy").textContent = "Copiar texto";
+  const highlight = $("#range");
+  highlight.hidden = !valid || (a === 0 && b === result.duration_seconds);
+  if (!highlight.hidden) {
+    highlight.style.left = (100 * a) / result.duration_seconds + "%";
+    highlight.style.right = 100 * (1 - b / result.duration_seconds) + "%";
+  }
+  for (const button of [$("#copy"), $("#quick")]) {
+    button.disabled = !valid;
+    button.textContent = "Copiar prompt";
+  }
   if (!valid) {
     link.removeAttribute("href");
     $("#scope").textContent =
@@ -163,7 +178,7 @@ function selection() {
       event.preventDefault();
       if (!link.hasAttribute("href")) return;
       try {
-        await browserEngine.download(result, a, b, $("#summary").value);
+        await browserEngine.download(result, a, b, contextText);
       } catch {
         statusBox.textContent =
           "No se pudo exportar. Probá con un intervalo mayor.";
@@ -172,7 +187,7 @@ function selection() {
   } else link.href = base + "context.zip?start=" + a + "&end=" + b;
   const all = a === 0 && b === result.duration_seconds;
   const range = clock(a) + " – " + clock(b);
-  link.lastChild.textContent = all ? "Exportar ZIP" : "Exportar selección";
+  $("#download span").textContent = all ? "Exportar ZIP" : "Exportar selección";
   $("#scope").textContent = "Exportar " + range;
   const lines = [
     "# ClipKit · " + range,
@@ -189,7 +204,8 @@ function selection() {
     if (s.end > a && s.start < b)
       lines.push(clock(s.start) + " " + quote(s.text));
   }
-  $("#summary").value = lines.join("\n");
+  contextText = lines.join("\n");
+  $("#summary").value = editingPrompt(result, a, b);
 }
 $("#start").oninput = $("#end").oninput = selection;
 $("#reset").onclick = () => {
@@ -206,11 +222,12 @@ $("#moment").onclick = () => {
   $("#end").value = end.toFixed(3);
   selection();
 };
-$("#copy").onclick = async () => {
+$("#copy").onclick = $("#quick").onclick = async () => {
   try {
     await navigator.clipboard.writeText($("#summary").value);
-    $("#copy").textContent = "Texto copiado";
+    $("#quick").textContent = $("#copy").textContent = "Prompt copiado";
   } catch {
+    tab("context");
     $("#summary").select();
     $("#scope").textContent = "Usá el comando Copiar de tu navegador.";
   }
@@ -222,7 +239,8 @@ function display(data) {
   base = "/media/" + data.id + "/";
   const sample = data.id === "sample";
   $("#desk").hidden = false;
-  $("#clear").hidden = sample;
+  $("#entry").hidden = true;
+  $("#clear").textContent = sample ? "Otro video" : "Eliminar video";
   $("#badge").hidden = $("#credit").hidden = !sample;
   $("#title").textContent = data.source.title || "Video";
   $("#title").title = $("#title").textContent;
@@ -240,83 +258,157 @@ function display(data) {
       thumbnail((i * data.duration_seconds) / 12),
     ),
   );
+  $("#markers").replaceChildren(
+    ...data.events.map((event) => {
+      const marker = element("i");
+      marker.style.left = (100 * event.time) / data.duration_seconds + "%";
+      return marker;
+    }),
+  );
   sync();
   techniques();
   transcript();
   $("#reset").click();
   tab("tech");
+  $("#title").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
   for (const panel of document.querySelectorAll(".page")) panel.scrollTop = 0;
+}
+
+function resetStudio() {
+  browserEngine?.release(result);
+  result = contextText = null;
+  video.removeAttribute("src");
+  video.removeAttribute("poster");
+  video.load();
+  for (const selector of [
+    "#moments",
+    "#frames",
+    "#markers",
+    "#voice",
+    "#title",
+  ]) {
+    $(selector).replaceChildren();
+  }
+  $("#title").removeAttribute("title");
+  $("#summary").value = "";
+  $("#download").removeAttribute("href");
+  $("#download").onclick = null;
+  $("#desk").hidden = true;
+  $("#entry").hidden = false;
 }
 
 async function processVideo(path, body, headers = {}) {
   if (busy) return;
   busy = true;
   video.pause();
-  const controls = [$("#form button"), $("#url"), $("#upload"), $("#clear")];
+  const controls = [
+    $("#form button"),
+    $("#url"),
+    $("#upload"),
+    $("#clear"),
+    $("#demo"),
+  ];
   for (const el of controls) el.disabled = true;
   statusBox.className = "busy";
   statusBox.textContent =
-    path === "/session"
-      ? "Preparando el video…"
+    path === "/current"
+      ? ""
       : path === "/clear"
-        ? "Eliminando…"
-        : "Analizando imagen y voz en tu equipo. La primera vez se descarga Whisper.";
+        ? "Cerrando el video…"
+        : hosted || path === "/session"
+          ? "Preparando el video…"
+          : "Analizando imagen y voz en tu equipo. La primera vez se descarga Whisper.";
   try {
-    if (browserEngine) {
-      statusBox.textContent = "Preparando el video…";
-      display(
-        await browserEngine.run(
+    let data;
+    if (hosted) {
+      if (path !== "/clear") {
+        await import("./browser.js");
+        browserEngine = window.clipkitBrowser;
+        data = await browserEngine.run(
           path,
           body,
           (text) => (statusBox.textContent = text),
-        ),
-      );
+        );
+      }
     } else {
       const response = await fetch(
         path,
         body === undefined ? {} : { method: "POST", body, headers },
       );
-      const data = await response.json();
+      data = await response.json();
       if (!response.ok)
         throw new Error(data || "No se pudo procesar el video.");
-      display(
-        path === "/clear" ? await (await fetch("/session")).json() : data,
-      );
     }
+    if (path === "/clear") resetStudio();
+    else if (data) display(data);
     $("#url").value = "";
+    $("#url").removeAttribute("aria-invalid");
     statusBox.textContent = "";
-    if (body) $("#desk").scrollIntoView({ block: "nearest" });
   } catch (error) {
     statusBox.textContent =
       error instanceof TypeError
-        ? browserEngine
-          ? "No se pudo abrir el video. Usá un archivo local o un enlace directo que permita acceso desde otros sitios (CORS)."
+        ? hosted
+          ? "No se pudo abrir el video. Elegí un archivo o usá un enlace HTTPS directo con acceso externo permitido (CORS)."
           : "No se pudo conectar con ClipKit. Revisá el servidor local."
         : error.message;
   } finally {
     statusBox.className = "";
     busy = false;
     for (const el of controls) el.disabled = false;
+    if (path === "/clear" && !result) $("#url").focus();
+    if (statusBox.textContent) statusBox.scrollIntoView({ block: "nearest" });
   }
 }
+const url = $("#url");
+url.oninvalid = (event) => {
+  event.preventDefault();
+  statusBox.textContent = hosted
+    ? "Pegá un enlace HTTPS directo a un archivo MP4 o WebM."
+    : "Pegá un enlace público que empiece con https://";
+  url.setAttribute("aria-invalid", "true");
+  url.focus();
+};
+url.oninput = () => {
+  statusBox.textContent = "";
+  url.removeAttribute("aria-invalid");
+};
 $("#form").onsubmit = (event) => {
   event.preventDefault();
   processVideo("/url", $("#url").value.trim());
 };
-$("#upload").onclick = () => $("#file").click();
-$("#file").onchange = (event) => {
-  const file = event.target.files[0];
-  if (!file) return;
-  event.target.value = "";
-  if (file.size > (browserEngine ? 64 : 200) * 1024 ** 2) {
-    statusBox.textContent = browserEngine
-      ? "El archivo supera los 64 MB."
-      : "El archivo supera los 200 MB.";
+if (!hosted) $("#url").placeholder = "Pegá el enlace de un video";
+function openFile(file) {
+  if (!file || busy) return;
+  const limit = hosted ? 64 : 200;
+  if (file.size > limit * 1024 ** 2) {
+    statusBox.textContent = "Elegí un archivo de hasta " + limit + " MB.";
     return;
   }
   processVideo("/upload", file, {
     "X-Filename": encodeURIComponent(file.name),
   });
+}
+$("#upload").onclick = () => $("#file").click();
+$("#file").onchange = (event) => {
+  openFile(event.target.files[0]);
+  event.target.value = "";
 };
+const drop = $("#drop");
+drop.ondragover = (event) => {
+  if (!event.dataTransfer.types.includes("Files")) return;
+  event.preventDefault();
+  drop.classList.add("over");
+};
+drop.ondragleave = (event) => {
+  if (!drop.contains(event.relatedTarget)) drop.classList.remove("over");
+};
+drop.ondrop = (event) => {
+  if (!event.dataTransfer.files.length) return;
+  event.preventDefault();
+  drop.classList.remove("over");
+  openFile(event.dataTransfer.files[0]);
+};
+$("#demo").onclick = () => processVideo("/session");
 $("#clear").onclick = () => processVideo("/clear", "");
-processVideo("/session");
+if (!hosted) processVideo("/current");

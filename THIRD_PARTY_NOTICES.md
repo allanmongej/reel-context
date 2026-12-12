@@ -29,7 +29,13 @@ are not relicensed by this project's MIT license.
 `src/clipkit_video/web/sample.mp4` is a silent, cropped, scaled and re-edited
 excerpt from [NASA’s SDO Captures a February Solar Flare Triple Play](https://svs.gsfc.nasa.gov/14536/).
 Credit NASA’s Goddard Space Flight Center / SDO. The example excludes the original
-music and closing logo. The project is independent of NASA.
+music and closing logo. The preview strip in `web/preview.jpg` combines four
+scaled stills from that montage. The project is independent of NASA.
+
+## Typography
+
+Manrope Latin variable (Fontsource 5.3.2) is distributed under the SIL Open
+Font License 1.1. See [OFL.txt](src/clipkit_video/web/OFL.txt) for the full notice.
 
 ## Browser build
 

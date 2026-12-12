@@ -172,8 +172,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return self.reply(403)
         path, _, query = self.path.partition("?")
-        if path in ("/", "/app.js", "/style.css", "/icon.svg"):
+        if path in ("/", "/app.js", "/prompt.mjs", "/style.css", "/icon.svg", "/preview.jpg", "/manrope.woff2"):
             return self.send_file(WEB / (path[1:] or "index.html"))
+        if path == "/current":
+            return self.reply(200, self.server.current)
         if path == "/session":
             with self.server.lock:
                 if not self.server.current and not self.server.sample:

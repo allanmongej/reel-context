@@ -20,8 +20,11 @@ Si tenías instalada la distribución anterior, usá un entorno virtual nuevo pa
 evitar que dos paquetes administren el mismo comando `reel-context`.
 El nombre de distribución es `clipkit-video`. El paquete `clipkit` de PyPI es otro proyecto.
 
-1. Probá el montaje de [NASA Goddard / SDO](https://svs.gsfc.nasa.gov/14536/) incluido.
-   Seleccioná el segundo corte y pulsá **Ver contexto de este momento**.
+1. Pulsá **Probar ejemplo** para analizar el montaje de [NASA Goddard / SDO](https://svs.gsfc.nasa.gov/14536/) incluido.
+   Seleccioná el segundo corte y pulsá **Ver prompt de este momento**.
+   **Copiar prompt** prepara instrucciones para recrear la edición con material propio.
+   Usa tiempos relativos a la selección y recetas locales según las técnicas detectadas.
+   El título y las voces se conservan por separado en el contexto del ZIP.
 2. Ajustá el inicio y el final en segundos. **Exportar selección** descarga un ZIP
    con `context.md`, `context.json` y fotogramas JPEG. La voz se incluye por segmentos
    que se superponen al intervalo. Revisá el texto y la procedencia antes de compartirlos.

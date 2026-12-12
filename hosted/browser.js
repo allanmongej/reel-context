@@ -4,6 +4,7 @@ import {
   detect,
   validLink,
   maxSize,
+  MediaError,
   validateMedia,
 } from "./analysis.js";
 import recipes from "./recipes.json";
@@ -15,7 +16,7 @@ async function fetchMedia(link) {
       url.hostname,
     )
   )
-    throw new Error(
+    throw new MediaError(
       "Esa página requiere ClipKit local. En esta web elegí el archivo o pegá un enlace directo al video.",
     );
   const signal = AbortSignal.timeout(45000);
@@ -29,11 +30,11 @@ async function fetchMedia(link) {
     !response.body ||
     response.headers.get("content-type")?.includes("text/")
   )
-    throw new Error(
+    throw new MediaError(
       "El sitio no entregó un video. Elegí el archivo desde tu dispositivo.",
     );
   if (Number(response.headers.get("content-length")) > maxSize)
-    throw new Error("El archivo supera los 64 MB.");
+    throw new MediaError("El archivo supera los 64 MB.");
   const reader = response.body.getReader(),
     parts = [];
   let bytes = 0;
@@ -43,7 +44,7 @@ async function fetchMedia(link) {
     bytes += value.length;
     if (bytes > maxSize) {
       await reader.cancel();
-      throw new Error("El archivo supera los 64 MB.");
+      throw new MediaError("El archivo supera los 64 MB.");
     }
     parts.push(value);
   }
@@ -83,7 +84,7 @@ async function inspect(file, source, status) {
   try {
     const track = await input.getPrimaryVideoTrack();
     if (!track || !(await track.canDecode()))
-      throw new Error(
+      throw new MediaError(
         "Tu navegador no puede leer este video. Probá un MP4 H.264 en Chrome o Safari actualizado.",
       );
     const width = track.displayWidth,
@@ -126,7 +127,7 @@ async function inspect(file, source, status) {
         );
     }
     if (!samples.length)
-      throw new Error("No encontramos imágenes en el archivo.");
+      throw new MediaError("No encontramos imágenes en el archivo.");
     const events = detect(samples).map((e) => {
       const [title, evidence, recipe] = recipes[e.kind];
       return { ...e, title, evidence, recipe };
@@ -149,7 +150,7 @@ async function inspect(file, source, status) {
       if (item) frames.push(await snapshot(item.canvas, time, frames.length));
     }
     if (!frames.length)
-      throw new Error("El video no tiene fotogramas utilizables.");
+      throw new MediaError("El video no tiene fotogramas utilizables.");
     const audio = await input.getPrimaryAudioTrack();
     return {
       source,
@@ -164,14 +165,18 @@ async function inspect(file, source, status) {
     };
   } catch (error) {
     for (const f of frames) URL.revokeObjectURL(f.url);
-    throw error;
+    if (error instanceof MediaError) throw error;
+    throw new MediaError(
+      "No se pudo leer el video. Probá otro archivo MP4 o WebM compatible con tu navegador.",
+      { cause: error },
+    );
   } finally {
     input.dispose();
   }
 }
 
 async function run(path, body, status) {
-  const demo = path === "/session" || path === "/clear";
+  const demo = path === "/session";
   const { file, source } = demo
     ? {
         file: await (await fetch("sample.mp4")).blob(),
@@ -202,7 +207,7 @@ async function download(data, start, end, summary) {
           width: 360,
         });
         const item = await stills.getCanvas(start);
-        if (!item) throw new Error("Ampliá el intervalo.");
+        if (!item) throw new MediaError("Ampliá el intervalo.");
         added = await snapshot(item.canvas, start, data.frames.length);
         data = { ...data, frames: [added] };
       } finally {
@@ -232,6 +237,7 @@ function release(data) {
 }
 function speech(data, panel, done) {
   const hint = document.createElement("p");
+  hint.setAttribute("role", "status");
   hint.textContent =
     "Whisper Base transcribe en tu navegador. La primera vez descarga el modelo y el motor (aprox. 105 MB). El audio se queda en tu dispositivo.";
   const button = document.createElement("button");

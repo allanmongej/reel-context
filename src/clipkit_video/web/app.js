@@ -1,4 +1,5 @@
 "use strict";
+const browserEngine = window.clipkitBrowser;
 const $ = (selector) => document.querySelector(selector);
 const video = $("video"),
   seek = $("#seek"),
@@ -53,7 +54,7 @@ function thumbnail(time) {
   );
   const image = element("img");
   image.alt = "";
-  image.src = base + nearest.path;
+  image.src = nearest.url || base + nearest.path;
   return image;
 }
 
@@ -106,6 +107,13 @@ function techniques() {
 function transcript() {
   const panel = $("#voice");
   panel.replaceChildren();
+  if (result.transcription.status === "pending") {
+    browserEngine.speech(result, panel, () => {
+      transcript();
+      selection();
+    });
+    return;
+  }
   if (!result.transcription.segments.length) {
     panel.append(
       element(
@@ -149,7 +157,19 @@ function selection() {
     $("#summary").value = "";
     return;
   }
-  link.href = base + "context.zip?start=" + a + "&end=" + b;
+  if (browserEngine) {
+    link.href = "#download";
+    link.onclick = async (event) => {
+      event.preventDefault();
+      if (!link.hasAttribute("href")) return;
+      try {
+        await browserEngine.download(result, a, b, $("#summary").value);
+      } catch {
+        statusBox.textContent =
+          "No se pudo exportar. Probá con un intervalo mayor.";
+      }
+    };
+  } else link.href = base + "context.zip?start=" + a + "&end=" + b;
   const all = a === 0 && b === result.duration_seconds;
   const range = clock(a) + " – " + clock(b);
   link.lastChild.textContent = all ? "Exportar ZIP" : "Exportar selección";
@@ -197,6 +217,7 @@ $("#copy").onclick = async () => {
 };
 
 function display(data) {
+  browserEngine?.release(result);
   result = data;
   base = "/media/" + data.id + "/";
   const sample = data.id === "sample";
@@ -205,8 +226,8 @@ function display(data) {
   $("#badge").hidden = $("#credit").hidden = !sample;
   $("#title").textContent = data.source.title || "Video";
   $("#title").title = $("#title").textContent;
-  video.src = base + "video.mp4";
-  video.poster = base + data.frames[0].path;
+  video.src = data.video || base + "video.mp4";
+  video.poster = data.frames[0].url || base + data.frames[0].path;
   $("#duration").textContent = clock(data.duration_seconds);
   $("#resolution").textContent =
     data.width +
@@ -241,20 +262,36 @@ async function processVideo(path, body, headers = {}) {
         ? "Eliminando…"
         : "Analizando imagen y voz en tu equipo. La primera vez se descarga Whisper.";
   try {
-    const response = await fetch(
-      path,
-      body === undefined ? {} : { method: "POST", body, headers },
-    );
-    const data = await response.json();
-    if (!response.ok) throw new Error(data || "No se pudo procesar el video.");
-    display(path === "/clear" ? await (await fetch("/session")).json() : data);
+    if (browserEngine) {
+      statusBox.textContent = "Preparando el video…";
+      display(
+        await browserEngine.run(
+          path,
+          body,
+          (text) => (statusBox.textContent = text),
+        ),
+      );
+    } else {
+      const response = await fetch(
+        path,
+        body === undefined ? {} : { method: "POST", body, headers },
+      );
+      const data = await response.json();
+      if (!response.ok)
+        throw new Error(data || "No se pudo procesar el video.");
+      display(
+        path === "/clear" ? await (await fetch("/session")).json() : data,
+      );
+    }
     $("#url").value = "";
     statusBox.textContent = "";
     if (body) $("#desk").scrollIntoView({ block: "nearest" });
   } catch (error) {
     statusBox.textContent =
       error instanceof TypeError
-        ? "No se pudo conectar con ClipKit. Revisá el servidor local."
+        ? browserEngine
+          ? "No se pudo abrir el video. Usá un archivo local o un enlace directo que permita acceso desde otros sitios (CORS)."
+          : "No se pudo conectar con ClipKit. Revisá el servidor local."
         : error.message;
   } finally {
     statusBox.className = "";
@@ -271,8 +308,10 @@ $("#file").onchange = (event) => {
   const file = event.target.files[0];
   if (!file) return;
   event.target.value = "";
-  if (file.size > 200 * 1024 ** 2) {
-    statusBox.textContent = "El archivo supera los 200 MB.";
+  if (file.size > (browserEngine ? 64 : 200) * 1024 ** 2) {
+    statusBox.textContent = browserEngine
+      ? "El archivo supera los 64 MB."
+      : "El archivo supera los 200 MB.";
     return;
   }
   processVideo("/upload", file, {

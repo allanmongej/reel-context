@@ -16,3 +16,5 @@ assets inside src/clipkit_video/web and include them in wheel verification.
 - The consuming agent extracts ideas, combines them with the user's thoughts, and saves
   creative work only in the destination specified by the user. Keep the source link.
 - Transcription must work locally without cloud credentials or paid API calls.
+- The hosted build is static. Keep user files, transcription and exports in the browser.
+  Run the hosted tests and build in README.md. Check changes to the shared UI on both surfaces.

@@ -30,3 +30,13 @@ are not relicensed by this project's MIT license.
 excerpt from [NASA’s SDO Captures a February Solar Flare Triple Play](https://svs.gsfc.nasa.gov/14536/).
 Credit NASA’s Goddard Space Flight Center / SDO. The example excludes the original
 music and closing logo. The project is independent of NASA.
+
+## Browser build
+
+The static site ships bundled [Mediabunny](https://github.com/Vanilagy/mediabunny/tree/v1.66.7)
+(MPL-2.0, unmodified upstream source at that link), [fflate](https://github.com/101arrowz/fflate)
+(MIT), [Transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0)
+and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT). See
+`hosted/package-lock.json` for versions and `/licenses.txt` in the static build for notices.
+[Whisper Base ONNX weights](https://huggingface.co/Xenova/whisper-base) are fetched
+on demand by the browser and are not distributed in the repository or site build.

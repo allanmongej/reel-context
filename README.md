@@ -250,3 +250,30 @@ Para contribuir, describe un problema reproducible o propone un cambio pequeño 
 ejecuta las pruebas anteriores. No incluyas cookies, credenciales, modelos ni videos
 de terceros en un issue o pull request. Puedes compartir una muestra propia cuando
 sea necesaria para reproducir el comportamiento.
+
+## Edición web pública
+
+Para un sitio estático con HTTPS, el directorio `hosted/` reutiliza la interfaz
+del estudio. Todo el trabajo multimedia sucede en cada navegador. La web admite
+un video compatible con WebCodecs por vez, de hasta 90 segundos, 64 MB y 4K.
+Permite abrir archivos y enlaces HTTPS directos con CORS. Para páginas de redes
+sociales usá la versión local con yt-dlp. No hay un proxy ni un servidor de inferencia.
+
+Elegí el idioma en Transcripción para correr Whisper Base cuantizado en un worker.
+Solo al pedirlo se descarga el motor y el modelo (aproximadamente 105 MB entre ambos,
+con pesos desde Hugging Face). La voz y los fotogramas quedan en la pestaña.
+Cerrarla o recargarla descarta el trabajo. La precisión y los tiempos dependen del
+dispositivo, el navegador, la voz y el material.
+
+Desde la raíz, con Node 24 o 26 y npm:
+
+```sh
+npm --prefix hosted ci --ignore-scripts
+npm --prefix hosted test
+npm --prefix hosted run build
+python3 -m http.server 8804 --bind 127.0.0.1 --directory hosted/dist
+```
+
+Vercel sirve solo `hosted/dist` según `vercel.json`. Las dependencias y los
+archivos de ejemplo se preparan durante la compilación. El sitio público no
+debe exponer el servidor Python del estudio local.

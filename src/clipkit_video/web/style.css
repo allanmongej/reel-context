@@ -401,7 +401,7 @@ time {
   color: var(--light);
   font: 20px var(--mono);
 }
-#moments [aria-expanded="true"]:after {
+#moments button[aria-expanded="true"]:after {
   content: "−";
   color: var(--lime);
 }

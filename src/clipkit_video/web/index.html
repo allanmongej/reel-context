@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ClipKit · Análisis de video</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong><img src="icon.svg" alt="" width="31" />ClipKit</strong>
+        <span class="local">Procesamiento local</span>
+        <button id="help">
+          <span aria-hidden="true">?</span> Cómo funciona
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="start">
+        <h1>Descubrí cómo <em>se hizo.</em></h1>
+        <p>
+          Explorá la edición de un video y llevá su contexto a tu agente de IA.
+        </p>
+        <form id="form">
+          <label for="url" class="sr">Enlace al video</label>
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-2 2M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l2-2"
+            />
+          </svg>
+          <input
+            id="url"
+            type="url"
+            placeholder="Pegá el enlace de un video"
+            autocomplete="off"
+            required
+          />
+          <button class="primary">
+            Analizar
+            <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+          </button>
+        </form>
+        <div class="sources">
+          <span>YouTube · Instagram · TikTok · X · Vimeo</span>
+          <button id="upload">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" /></svg
+            >Subir archivo
+          </button>
+          <input
+            hidden
+            type="file"
+            id="file"
+            accept="video/mp4,video/quicktime,video/webm,.mov,.m4v"
+          />
+        </div>
+        <div id="status" role="status"></div>
+      </section>
+      <section id="desk" hidden>
+        <div class="bar">
+          <span id="badge">EJEMPLO</span>
+          <h2 id="title"></h2>
+          <a
+            id="credit"
+            href="https://svs.gsfc.nasa.gov/14536/"
+            target="_blank"
+            rel="noreferrer"
+            >NASA / SDO ↗</a
+          >
+          <button id="clear" hidden>Eliminar video</button>
+          <a id="download" download class="button"
+            ><svg viewBox="0 0 24 24">
+              <path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+            >Exportar ZIP</a
+          >
+        </div>
+        <div class="workspace">
+          <div class="screen">
+            <video
+              playsinline
+              controls
+              preload="metadata"
+              aria-label="Video de referencia"
+            ></video>
+            <div class="track">
+              <div class="time">
+                <span id="current"></span><span id="resolution"></span
+                ><span id="duration"></span>
+              </div>
+              <div id="rail">
+                <div id="frames"></div>
+                <input
+                  type="range"
+                  min="0"
+                  step="0.01"
+                  value="0"
+                  aria-label="Posición del video"
+                  id="seek"
+                />
+              </div>
+            </div>
+          </div>
+          <aside>
+            <div class="tabs" role="group" aria-label="Análisis">
+              <button data-page="tech" aria-pressed="true">Técnicas</button>
+              <button data-page="voice" aria-pressed="false">
+                Transcripción
+              </button>
+              <button data-page="context" aria-pressed="false">Contexto</button>
+            </div>
+            <div id="tech" class="page">
+              <div id="moments"></div>
+              <p class="muted">
+                Estimaciones visuales · Verificalas en el video.
+              </p>
+            </div>
+            <div class="page" id="voice" hidden></div>
+            <div class="page" id="context" hidden>
+              <h3>Contexto para tu agente</h3>
+              <p>
+                Elegí un intervalo en segundos. El ZIP incluye las imágenes, las
+                técnicas y la voz en Markdown y JSON.
+              </p>
+              <div class="interval">
+                <label
+                  >Desde<input id="start" type="number" min="0" step="0.001"
+                /></label>
+                <label
+                  >Hasta<input id="end" type="number" min="0" step="0.001"
+                /></label>
+              </div>
+              <button id="moment">Usar 4 s alrededor del cursor</button>
+              <button id="reset">Todo el video</button>
+              <p id="scope" role="status"></p>
+              <textarea
+                id="summary"
+                readonly
+                aria-label="Resumen de texto"
+              ></textarea>
+              <button class="primary" id="copy">Copiar texto</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <footer>
+        <span>ClipKit · 0.2</span><span>Whisper + FFmpeg</span
+        ><a
+          href="https://github.com/allanmongej/reel-context"
+          target="_blank"
+          rel="noreferrer"
+          >GitHub ↗</a
+        >
+      </footer>
+    </main>
+    <dialog aria-labelledby="how">
+      <h2 id="how">Cómo funciona ClipKit</h2>
+      <h3>1. Elegí un video</h3>
+      <p>
+        Pegá un enlace público individual o subí un MP4, MOV o WebM de hasta 5
+        minutos y 200 MB. Si la plataforma bloquea el enlace, usá un archivo que
+        tengas permiso para procesar.
+      </p>
+      <h3>2. Explorá un momento</h3>
+      <p>
+        Revisá los posibles cortes, destellos y fundidos. ClipKit compara 12
+        imágenes por segundo y puede confundir cambios de luz con edición.
+        Whisper transcribe la voz en tu equipo. La primera vez descarga el
+        modelo.
+      </p>
+      <h3>3. Compartí el contexto</h3>
+      <p>
+        En Contexto, elegí el fragmento que querés llevar a tu agente. Exportá
+        el ZIP con Markdown, JSON y fotogramas. El video original queda fuera.
+      </p>
+      <p>
+        Solo se mantiene un video local por sesión. Se elimina al reemplazarlo,
+        pulsar Eliminar video o cerrar el servidor. Los enlaces contactan al
+        proveedor. El ejemplo es un montaje sin audio de NASA Goddard / SDO.
+      </p>
+      <form method="dialog"><button class="primary">Entendido</button></form>
+    </dialog>
+  </body>
+</html>

@@ -1,1 +1,1 @@
-"""Local media references for agents."""
+"""Compatibility for python -m reel_context."""

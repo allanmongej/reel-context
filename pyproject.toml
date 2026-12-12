@@ -3,20 +3,26 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "reel-context"
-version = "0.1.0"
-description = "Local media transcription and visual references for agents, with yt-dlp, Whisper and FFmpeg."
+name = "clipkit-video"
+version = "0.2.0"
+description = "ClipKit local video studio and CLI for editing analysis, transcription and portable agent context."
+readme = "README.md"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
 authors = [{name = "Allan Monge Jiménez"}]
 dependencies = [
+  "numpy>=1.26",
   "yt-dlp==2026.8.19",
   "openai-whisper==20250625",
   "imageio-ffmpeg==0.6.0",
 ]
 
 [project.scripts]
-reel-context = "reel_context.cli:main"
+clipkit-video = "clipkit_video.cli:main"
+reel-context = "clipkit_video.cli:main"
+
+[tool.setuptools.package-data]
+clipkit_video = ["web/*"]
 
 [tool.setuptools]
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]

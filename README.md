@@ -1,15 +1,48 @@
-# Reel Context
+# ClipKit
 
-**Transcribe videos. Prepara su referencia visual. Dale contexto a tu agente.**
+**Descubrí cómo está editado un video y llevá un momento concreto a tu agente de IA.**
 
-CLI pequeño para que agentes conviertan un enlace o archivo de video/audio en
-material de referencia. Descarga con **yt-dlp**, transcribe con **Whisper de
-OpenAI ejecutado localmente en CPU** y prepara imágenes y clips con **FFmpeg**.
-No requiere API key ni servicios de pago.
+Abrí el estudio en tu navegador, pegá un enlace o elegí un archivo. Saltá de un corte
+a otro, revisá la voz y exportá el intervalo que te interesa. El análisis se ejecuta
+en tu computadora con FFmpeg, NumPy y Whisper. Sin cuenta ni claves de API.
 
-`transcribe` entrega texto y timestamps. `inspect` añade el video, imágenes y clips
-para estudiar el concepto visual. El agente que lo utiliza interpreta esa referencia
-y prepara las ideas, guiones o copy que le pidas.
+## Probarlo
+
+Con Python 3.12 y [uv](https://docs.astral.sh/uv/) desde la raíz de este checkout:
+
+```sh
+uv run --no-project --python 3.12 --with . clipkit-video web
+```
+
+También podés instalar el proyecto con pip como se indica más abajo y ejecutar
+`bin/clipkit-video web`. La primera ejecución con voz descarga el modelo `base`.
+Si tenías instalada la distribución anterior, usá un entorno virtual nuevo para
+evitar que dos paquetes administren el mismo comando `reel-context`.
+El nombre de distribución es `clipkit-video`. El paquete `clipkit` de PyPI es otro proyecto.
+
+1. Probá el montaje de [NASA Goddard / SDO](https://svs.gsfc.nasa.gov/14536/) incluido.
+   Seleccioná el segundo corte y pulsá **Ver contexto de este momento**.
+2. Ajustá el inicio y el final en segundos. **Exportar selección** descarga un ZIP
+   con `context.md`, `context.json` y fotogramas JPEG. La voz se incluye por segmentos
+   que se superponen al intervalo. Revisá el texto y la procedencia antes de compartirlos.
+3. Descomprimí el ZIP y pedile a tu agente que examine los fotogramas y el texto.
+   Por ejemplo, «Explicame qué cambia en el corte y cómo adaptar la idea a una toma de producto».
+
+### Alcance y privacidad
+
+- Un MP4, MOV o WebM de hasta 5 minutos y 200 MB. Los enlaces HTTPS públicos de
+  YouTube, Instagram, TikTok, X y Vimeo dependen de yt-dlp y del acceso que permita
+  cada plataforma. Si falla la descarga, elegí un archivo autorizado. La web no lee cookies.
+- El reproductor usa una copia MP4 de hasta 1280 px por lado y 60 fps.
+  El detector compara color y brillo a 12 muestras por segundo. Marca cortes,
+  fundidos desde o hacia negro y destellos probables. Puede confundir iluminación
+  o movimiento con edición. Las instrucciones son sugerencias generales de montaje.
+- Una sesión por proceso, compartida por las pestañas. Al reemplazar o eliminar el video
+  o cerrar el servidor con Ctrl+C se descartan sus archivos temporales. Cerrar la
+  pestaña no detiene el servidor. El modelo y los ZIP que descargues se conservan.
+- Solo para uso local en un equipo de confianza. Escucha en `127.0.0.1`, sin autenticación.
+  No lo expongas a internet. Para elegir un puerto libre usá `web --port 0 --no-browser`.
+  Los enlaces inician solicitudes al proveedor. La transcripción y el análisis visual son locales.
 
 ## Instalación
 
@@ -25,10 +58,10 @@ python3.12 -m venv .venv
 .venv/bin/python -m pip install -e .
 ```
 
-En macOS/Linux puedes ejecutar `bin/reel-context` desde la carpeta del proyecto o usar su
+En macOS/Linux puedes ejecutar `bin/clipkit-video` desde la carpeta del proyecto o usar su
 ruta absoluta desde cualquier directorio. También puedes ejecutar el módulo con
-`.venv/bin/python -m reel_context`; en Windows, utiliza
-`.venv\Scripts\python.exe -m reel_context` después de crear e instalar el entorno
+`.venv/bin/python -m clipkit_video`; en Windows, utiliza
+`.venv\Scripts\python.exe -m clipkit_video` después de crear e instalar el entorno
 con ese intérprete. El launcher de shell está pensado para macOS/Linux.
 
 La prueba real inicial se realizó en macOS arm64 con Python 3.12. Las instrucciones
@@ -40,12 +73,12 @@ y unittest de Python: no hay framework web, base de datos ni servicio en segundo
 
 ## Uso
 
-Dos comandos, desde la carpeta del proyecto:
+Para agentes, desde la carpeta del proyecto (también se conserva el alias `reel-context`):
 
 ```sh
-bin/reel-context transcribe 'https://www.instagram.com/reel/ID/' --language es
-bin/reel-context transcribe '/ruta/mi video.mp4' --language es --output '/ruta/elegida/referencia.json'
-bin/reel-context inspect 'https://www.instagram.com/reel/ID/' --language es --output-dir '/ruta/elegida/referencia-001'
+bin/clipkit-video transcribe 'https://www.instagram.com/reel/ID/' --language es
+bin/clipkit-video transcribe '/ruta/mi video.mp4' --language es --output '/ruta/elegida/referencia.json'
+bin/clipkit-video inspect 'https://www.instagram.com/reel/ID/' --language es --output-dir '/ruta/elegida/referencia-001'
 ```
 
 La URL es un ejemplo; reemplaza `ID` por un reel real. Funciona con los proveedores
@@ -73,7 +106,7 @@ Los enlaces a colecciones, carruseles o playlists se rechazan.
 El modelo por defecto es `small`, multilingüe. Para reducir descarga y tiempo:
 
 ```sh
-bin/reel-context transcribe '/ruta/audio.wav' --model base --language es
+bin/clipkit-video transcribe '/ruta/audio.wav' --model base --language es
 ```
 
 `tiny`, `base`, `small`, `medium`, `large` y `turbo` están disponibles.
@@ -90,14 +123,14 @@ Si has autorizado el uso de una sesión y ya dispones de un archivo de cookies
 en formato Netscape, puedes indicarlo explícitamente:
 
 ```sh
-bin/reel-context transcribe 'https://www.instagram.com/reel/ID/' --cookies '/ruta/cookies.txt' --language es
+bin/clipkit-video transcribe 'https://www.instagram.com/reel/ID/' --cookies '/ruta/cookies.txt' --language es
 ```
 
 El CLI no inicia sesión ni extrae cookies de tus navegadores automáticamente.
 
 ## Contrato para agentes
 
-En una ejecución exitosa, stdout contiene **un único objeto JSON**, UTF-8,
+Con `transcribe` o `inspect`, en una ejecución exitosa stdout contiene **un único objeto JSON**, UTF-8,
 con `schema_version: 1`. Progreso y diagnósticos van a stderr.
 
 ```json
@@ -143,6 +176,7 @@ Las rutas de los recursos son absolutas y apuntan a la carpeta elegida:
 | `visual.duration_seconds`, `width`, `height`, `fps`, `has_audio` | Datos del video; dimensiones de la pista original. |
 | `visual.frames` | Lista de `{time, path}`; hasta 48 fotogramas distribuidos por el video, incluyendo el inicio y muestras cercanas a cortes candidatos. |
 | `visual.contact_sheet`, `contact_sheet_columns` | Vista general; imágenes en el orden de `frames`, de izquierda a derecha y de arriba abajo. |
+| `visual.techniques` | Videos de hasta cinco minutos. Técnicas estimadas con inicio, fin, señal observada y sugerencia de montaje. |
 | `visual.scene_candidates` | Segundos donde FFmpeg detectó un cambio visual importante, con umbral `0.3`. **Candidatos**, no cortes confirmados. |
 | `visual.sequences` | Hasta 12 secuencias de hasta cuatro segundos, distribuidas por el video y cerca de cortes candidatos. Cada una incluye `start`, `end`, `clip_path`, `strip_path` y cuatro `frame_times`. |
 | `visual.sampling` | Límites del muestreo y confirmación de que se conserva el video completo. |

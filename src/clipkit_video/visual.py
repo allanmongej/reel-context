@@ -87,9 +87,9 @@ def inspect_media(media, stage, destination, metadata):
     duration = metadata["duration_seconds"]
     scan = ffmpeg_run(["-i", str(media), "-map", "0:v:0", "-an", "-vf",
                        "scale='min(320,iw)':-2,select='gt(scene,0.3)',showinfo", "-f", "null", "-"], loglevel="info")
-    candidates = sorted(set(round(float(time), 3) for time in re.findall(
+    candidates = sorted({round(float(time), 3) for time in re.findall(
         r"\bn:\s*\d+.*?pts_time:\s*([\d.]+)", scan.stderr.decode("utf-8", errors="replace")
-    ) if 0 < float(time) < duration))
+    ) if 0 < float(time) < duration})
     # At most 48 overview frames, including the hook and both sides of sampled cuts.
     last = max(0, duration - max(0.1, 1 / (metadata["fps"] or 10)))
     interval = max(3.0, duration / 36)
@@ -97,7 +97,7 @@ def inspect_media(media, stage, destination, metadata):
     times.update(index * interval for index in range(1, math.ceil(duration / interval)) if index * interval <= last)
     sampled_cuts = spaced(candidates, 11)
     times.update(max(0, min(last, cut + offset)) for cut in sampled_cuts for offset in (-0.1, 0.1))
-    times = spaced(sorted(set(round(time, 3) for time in times)), 48)
+    times = spaced(sorted({round(time, 3) for time in times}), 48)
     frames = []
     for index, time in enumerate(times):
         name = f"frame-{index:03d}.jpg"
@@ -110,7 +110,7 @@ def inspect_media(media, stage, destination, metadata):
     starts = {0.0, latest_start}
     starts.update(max(0, min(latest_start, time - 1)) for time in sampled_cuts)
     starts.update(min(latest_start, duration * part / 4) for part in (1, 2, 3))
-    starts = spaced(sorted(set(round(start, 3) for start in starts)), 12)
+    starts = spaced(sorted({round(start, 3) for start in starts}), 12)
     sequences = []
     with tempfile.TemporaryDirectory(prefix="sequence-frames-") as temporary:
         scratch = Path(temporary)

@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="es" data-edition="local">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ClipKit · Análisis de video</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="preload"
+      href="manrope.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong
+          ><img src="icon.svg" alt="" width="30" height="30" />ClipKit</strong
+        >
+        <button id="help" aria-haspopup="dialog">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path
+              d="M9.4 9a2.65 2.65 0 1 1 4 2.3Q12 12 12 13.5M12 16.5v.1"
+            /></svg
+          >Cómo funciona
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div id="status" role="status"></div>
+      <section id="entry">
+        <h1>Descubrí cómo se editó</h1>
+        <p>
+          Pegá el enlace de un video y obtené las técnicas y un prompt para
+          recrear la edición.
+        </p>
+        <div id="quota" class="hosted" role="status">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM19 2V8M16 5H22"
+            />
+          </svg>
+          <span data-quota
+            >100 análisis con IA al día para toda la comunidad</span
+          >
+        </div>
+        <div id="drop">
+          <form id="form">
+            <label for="url" class="sr">Enlace al video</label>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-2 2M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l2-2"
+              />
+            </svg>
+            <input
+              id="url"
+              type="url"
+              placeholder="Pegá un enlace directo al video"
+              autocomplete="off"
+              aria-describedby="provider"
+              required
+            />
+            <button class="primary">
+              Analizar<svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 12h16m-7-7 7 7-7 7" />
+              </svg>
+            </button>
+          </form>
+          <small id="provider"
+            ><span class="hosted"
+              >Usá un enlace directo a MP4 o WebM. Si el video está en redes
+              sociales, elegí el archivo.</span
+            ><span class="local"
+              >YouTube, Instagram, TikTok, X o Vimeo.</span
+            ></small
+          >
+          <div class="alternative">
+            <button id="upload" aria-describedby="limits">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"
+                /></svg
+              >Elegir archivo
+            </button>
+            <input
+              hidden
+              type="file"
+              id="file"
+              accept="video/mp4,video/quicktime,video/webm,.mov,.m4v"
+            />
+            <small id="limits"
+              ><span class="hosted">MP4 o WebM · Hasta 90 s y 64 MB</span
+              ><span class="local"
+                >MP4, MOV o WebM · Hasta 5 min y 200 MB</span
+              ></small
+            >
+          </div>
+        </div>
+        <button id="demo">
+          <span class="strip" aria-hidden="true"
+            ><span><img src="preview.jpg" alt="" /><time>00:00</time></span
+            ><span><img src="preview.jpg" alt="" /><time>00:03</time></span
+            ><span><img src="preview.jpg" alt="" /><time>00:06</time></span
+            ><span
+              ><img src="preview.jpg" alt="" /><time>00:09</time></span
+            ></span
+          >
+          <span class="caption"
+            ><svg class="play" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M7 4 20 12 7 20Z" /></svg
+            ><span>Erupciones solares<small>NASA / SDO · 12 s</small></span>
+            <span class="action"
+              >Probar ejemplo
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 12h16m-7-7 7 7-7 7" /></svg></span
+          ></span>
+        </button>
+        <p class="privacy">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <rect x="5" y="10" width="14" height="11" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" /></svg
+          >El análisis básico se hace en tu dispositivo.
+        </p>
+      </section>
+
+      <section id="desk" hidden>
+        <div class="bar">
+          <span id="badge">Ejemplo</span>
+          <h1 id="title" tabindex="-1"></h1>
+          <a
+            id="credit"
+            href="https://svs.gsfc.nasa.gov/14536/"
+            target="_blank"
+            rel="noreferrer"
+            >NASA / SDO</a
+          >
+          <button id="clear">Eliminar video</button>
+          <div class="exports">
+            <button id="openAI" class="hosted" aria-haspopup="dialog">
+              Analizar con IA
+            </button>
+            <button id="quick" class="primary">Copiar prompt</button>
+            <a id="download" download class="button"
+              ><svg viewBox="0 0 24 24">
+                <path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+              ><span>Exportar ZIP</span></a
+            >
+          </div>
+        </div>
+        <div class="workspace">
+          <div class="screen">
+            <video
+              playsinline
+              controls
+              preload="metadata"
+              aria-label="Video de referencia"
+            ></video>
+            <div class="track">
+              <div class="time">
+                <span id="current"></span><span id="resolution"></span
+                ><span id="duration"></span>
+              </div>
+              <div id="rail">
+                <div id="frames"></div>
+                <div id="range" hidden aria-hidden="true"></div>
+                <div id="markers" aria-hidden="true"></div>
+                <input
+                  type="range"
+                  min="0"
+                  step="0.01"
+                  value="0"
+                  aria-label="Posición del video"
+                  id="seek"
+                />
+              </div>
+            </div>
+          </div>
+          <aside>
+            <div class="tabs" role="group" aria-label="Análisis">
+              <button data-page="tech" aria-pressed="true">Técnicas</button>
+              <button data-page="voice" aria-pressed="false">
+                Transcripción
+              </button>
+              <button data-page="context" aria-pressed="false">Prompt</button>
+            </div>
+            <div id="tech" class="page">
+              <div id="moments"></div>
+              <p class="muted">
+                Estimaciones visuales · Verificalas en el video.
+              </p>
+            </div>
+            <div class="page" id="voice" hidden></div>
+            <div class="page" id="context" hidden>
+              <h2>Prompt para replicar la edición</h2>
+              <p>
+                Ajustá el intervalo en segundos para actualizar el prompt y el
+                ZIP.
+              </p>
+              <div class="interval">
+                <label
+                  >Desde<input id="start" type="number" min="0" step="0.001"
+                /></label>
+                <label
+                  >Hasta<input id="end" type="number" min="0" step="0.001"
+                /></label>
+              </div>
+              <button id="moment">Usar 4 s alrededor del cursor</button>
+              <button id="reset">Todo el video</button>
+              <p id="scope" role="status"></p>
+              <textarea
+                id="summary"
+                readonly
+                aria-label="Prompt de edición"
+              ></textarea>
+              <button class="primary" id="copy">Copiar prompt</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <dialog aria-labelledby="how">
+      <h2 id="how">Cómo funciona ClipKit</h2>
+      <h3>1. Pegá un enlace o elegí un video</h3>
+      <p class="hosted">
+        Abrí un archivo MP4 o WebM de hasta 90 segundos y 64 MB. Los enlaces
+        deben apuntar directamente al archivo por HTTPS. El sitio de origen
+        recibe la solicitud y debe permitir el acceso desde otros sitios (CORS).
+      </p>
+      <p class="hosted">
+        Si el video está en YouTube, Instagram, TikTok, X o Vimeo, elegí un
+        archivo que tengas permiso para analizar.
+      </p>
+      <p class="local">
+        Pegá el enlace público de un video o abrí un MP4, MOV o WebM de hasta 5
+        minutos y 200 MB. El enlace contacta al proveedor. Si bloquea el acceso,
+        usá un archivo autorizado.
+      </p>
+      <h3>2. Revisá la edición</h3>
+      <p>
+        ClipKit compara 12 imágenes por segundo. Seleccioná un corte, destello o
+        fundido para verlo en el video. Un cambio de luz puede parecer un efecto
+        de edición.
+      </p>
+      <p class="hosted">
+        Para pasar la voz a texto, abrí Transcripción y elegí el idioma. La
+        primera vez se descargan unos 105 MB. El audio se queda en tu
+        dispositivo.
+      </p>
+      <p class="local">
+        La voz se transcribe en tu equipo. La primera vez necesitás internet
+        para descargar el modelo.
+      </p>
+      <h3>3. Exportá el contexto</h3>
+      <p>
+        En Prompt, elegí el intervalo y copiá las instrucciones para recrear la
+        edición. El ZIP incluye Markdown, JSON y fotogramas. Una frase puede
+        extenderse fuera de la selección.
+      </p>
+      <p class="local">
+        La sesión local conserva un video. Se elimina al pulsar Eliminar video o
+        cerrar el servidor.
+      </p>
+      <p class="hosted">
+        El análisis con IA es opcional y usa seis fotogramas, las marcas de
+        edición y, si lo elegís, un extracto de la transcripción. Para controlar
+        el cupo guardamos un identificador diario de tu red. Al recargar la
+        página se descarta el análisis.
+        <a href="licenses.txt" target="_blank" rel="noreferrer"
+          >Créditos y licencias</a
+        >
+      </p>
+      <form method="dialog"><button class="primary">Entendido</button></form>
+    </dialog>
+    <dialog id="reviewAI" aria-labelledby="aiTitle">
+      <div class="aiTop">
+        <h2 id="aiTitle">Análisis con IA</h2>
+        <form method="dialog">
+          <button aria-label="Cerrar análisis">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M6 6l12 12M6 18L18 6" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <p data-quota>100 análisis con IA por día para toda la comunidad</p>
+      <div id="aiConsent">
+        <p>
+          Recibí una lectura del estilo visual y un prompt para recrearlo con tu
+          propio tema.
+        </p>
+        <canvas
+          id="sheet"
+          width="768"
+          height="432"
+          aria-label="Seis fotogramas del video completo que se enviarán para el análisis"
+        ></canvas>
+        <label id="aiVoice"
+          ><input type="checkbox" id="includeVoice" /> Incluir un extracto de la
+          transcripción</label
+        >
+        <p id="aiDisclosure">
+          Al continuar, enviás estos seis fotogramas del video completo y las
+          marcas de edición a Cloudflare. El audio y el archivo original quedan
+          en tu dispositivo.
+        </p>
+        <p>
+          Hasta 3 intentos por red al día. Cada envío usa un cupo, incluso si
+          falla.
+        </p>
+        <button id="runAI" class="primary" aria-describedby="aiDisclosure">
+          Usar 1 cupo y analizar
+        </button>
+      </div>
+      <p id="aiState" role="status"></p>
+      <div id="aiResult" hidden>
+        <h3>Estilo y ritmo</h3>
+        <p id="aiAnalysis"></p>
+        <h3>Prompt para tu video</h3>
+        <p id="aiPrompt"></p>
+        <button class="primary" id="copyAI">Copiar prompt de IA</button>
+      </div>
+    </dialog>
+  </body>
+</html>

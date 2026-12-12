@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T19:16:40Z",
+  "title": "Design System: ClipKit",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#211f34",
+        "tonalRamp": [
+          "oklch(15% 0.0079 287.6)",
+          "oklch(26% 0.0181 287.6)",
+          "oklch(38% 0.0306 287.6)",
+          "oklch(49% 0.0393 287.6)",
+          "oklch(61% 0.0365 287.6)",
+          "oklch(72% 0.0271 287.6)",
+          "oklch(84% 0.0173 287.6)",
+          "oklch(95% 0.0059 287.6)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Texto auxiliar",
+        "canonical": "#615f74",
+        "tonalRamp": [
+          "oklch(15% 0.0067 289.5)",
+          "oklch(26% 0.0153 289.5)",
+          "oklch(38% 0.0260 289.5)",
+          "oklch(49% 0.0333 289.5)",
+          "oklch(61% 0.0309 289.5)",
+          "oklch(72% 0.0230 289.5)",
+          "oklch(84% 0.0146 289.5)",
+          "oklch(95% 0.0050 289.5)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#f7f7fb",
+        "tonalRamp": [
+          "oklch(15% 0.0011 286.3)",
+          "oklch(26% 0.0024 286.3)",
+          "oklch(38% 0.0041 286.3)",
+          "oklch(49% 0.0053 286.3)",
+          "oklch(61% 0.0049 286.3)",
+          "oklch(72% 0.0037 286.3)",
+          "oklch(84% 0.0023 286.3)",
+          "oklch(95% 0.0008 286.3)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "División",
+        "canonical": "#deddea",
+        "tonalRamp": [
+          "oklch(15% 0.0035 289.6)",
+          "oklch(26% 0.0081 289.6)",
+          "oklch(38% 0.0137 289.6)",
+          "oklch(49% 0.0176 289.6)",
+          "oklch(61% 0.0164 289.6)",
+          "oklch(72% 0.0122 289.6)",
+          "oklch(84% 0.0078 289.6)",
+          "oklch(95% 0.0026 289.6)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Blanco",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(49% 0.0000 0.0)",
+          "oklch(61% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "violet": {
+        "role": "primary",
+        "displayName": "Violeta",
+        "canonical": "#593edd",
+        "tonalRamp": [
+          "oklch(15% 0.0454 282.2)",
+          "oklch(26% 0.1044 282.2)",
+          "oklch(38% 0.1770 282.2)",
+          "oklch(49% 0.2270 282.2)",
+          "oklch(61% 0.2111 282.2)",
+          "oklch(72% 0.1566 282.2)",
+          "oklch(84% 0.0999 282.2)",
+          "oklch(95% 0.0340 282.2)"
+        ]
+      },
+      "violet-ink": {
+        "role": "primary",
+        "displayName": "Violeta oscuro",
+        "canonical": "#4a32bb",
+        "tonalRamp": [
+          "oklch(15% 0.0403 282.3)",
+          "oklch(26% 0.0926 282.3)",
+          "oklch(38% 0.1571 282.3)",
+          "oklch(49% 0.2014 282.3)",
+          "oklch(61% 0.1873 282.3)",
+          "oklch(72% 0.1389 282.3)",
+          "oklch(84% 0.0886 282.3)",
+          "oklch(95% 0.0302 282.3)"
+        ]
+      },
+      "wash": {
+        "role": "primary",
+        "displayName": "Lavanda clara",
+        "canonical": "#eeebff",
+        "tonalRamp": [
+          "oklch(15% 0.0054 292.8)",
+          "oklch(26% 0.0124 292.8)",
+          "oklch(38% 0.0210 292.8)",
+          "oklch(49% 0.0269 292.8)",
+          "oklch(61% 0.0250 292.8)",
+          "oklch(72% 0.0186 292.8)",
+          "oklch(84% 0.0118 292.8)",
+          "oklch(95% 0.0040 292.8)"
+        ]
+      },
+      "mark": {
+        "role": "secondary",
+        "displayName": "Lavanda",
+        "canonical": "#c0afff",
+        "tonalRamp": [
+          "oklch(15% 0.0226 293.4)",
+          "oklch(26% 0.0519 293.4)",
+          "oklch(38% 0.0880 293.4)",
+          "oklch(49% 0.1129 293.4)",
+          "oklch(61% 0.1050 293.4)",
+          "oklch(72% 0.0779 293.4)",
+          "oklch(84% 0.0497 293.4)",
+          "oklch(95% 0.0169 293.4)"
+        ]
+      },
+      "mint": {
+        "role": "secondary",
+        "displayName": "Menta",
+        "canonical": "#85ddc5",
+        "tonalRamp": [
+          "oklch(15% 0.0185 174.6)",
+          "oklch(26% 0.0425 174.6)",
+          "oklch(38% 0.0720 174.6)",
+          "oklch(49% 0.0923 174.6)",
+          "oklch(61% 0.0858 174.6)",
+          "oklch(72% 0.0637 174.6)",
+          "oklch(84% 0.0406 174.6)",
+          "oklch(95% 0.0138 174.6)"
+        ]
+      },
+      "apricot": {
+        "role": "secondary",
+        "displayName": "Ámbar",
+        "canonical": "#ffc786",
+        "tonalRamp": [
+          "oklch(15% 0.0208 69.9)",
+          "oklch(26% 0.0478 69.9)",
+          "oklch(38% 0.0810 69.9)",
+          "oklch(49% 0.1038 69.9)",
+          "oklch(61% 0.0966 69.9)",
+          "oklch(72% 0.0716 69.9)",
+          "oklch(84% 0.0457 69.9)",
+          "oklch(95% 0.0156 69.9)"
+        ]
+      },
+      "rose": {
+        "role": "secondary",
+        "displayName": "Rosa",
+        "canonical": "#ffa2bf",
+        "tonalRamp": [
+          "oklch(15% 0.0230 359.8)",
+          "oklch(26% 0.0529 359.8)",
+          "oklch(38% 0.0897 359.8)",
+          "oklch(49% 0.1150 359.8)",
+          "oklch(61% 0.1069 359.8)",
+          "oklch(72% 0.0793 359.8)",
+          "oklch(84% 0.0506 359.8)",
+          "oklch(95% 0.0172 359.8)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Entrada",
+        "purpose": "Presenta la tarea principal."
+      },
+      "title": {
+        "displayName": "Título",
+        "purpose": "Identifica el video."
+      },
+      "body": {
+        "displayName": "Texto",
+        "purpose": "Explica las técnicas."
+      },
+      "label": {
+        "displayName": "Acción",
+        "purpose": "Identifica botones y pestañas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "form",
+        "value": "0 6px 26px #30266510, 0 1px 5px #3026651c",
+        "purpose": "Destaca el campo de enlace."
+      },
+      {
+        "name": "seek",
+        "value": "0 1px 5px #0009",
+        "purpose": "Separa el cursor de los fotogramas en WebKit."
+      },
+      {
+        "name": "range",
+        "value": "0 0 0 100vw #13102acc",
+        "purpose": "Oscurece los fotogramas fuera del intervalo elegido."
+      }
+    ],
+    "motion": [
+      {
+        "name": "reveal",
+        "value": "0.48s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Revela la tira solo con prefers-reduced-motion en no-preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "960px"
+      },
+      {
+        "name": "compact",
+        "value": "630px"
+      }
+    ],
+    "focus": {
+      "outline": "3px solid #8065ff",
+      "outlineOffset": "3px"
+    }
+  },
+  "components": [
+    {
+      "name": "Copiar prompt",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Copia las instrucciones del intervalo seleccionado.",
+      "html": "<button type=\"button\" class=\"ds-button ds-primary\">Copiar prompt</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;gap:8px;min-height:44px;min-width:44px;border:0;border-radius:10px;cursor:pointer;font:750 .92rem/1.55 Manrope,sans-serif}.ds-button:focus-visible{outline:3px solid #8065ff;outline-offset:3px}.ds-button:disabled{opacity:.57;pointer-events:none;cursor:default}.ds-primary{background:var(--violet,#593edd);color:white;padding:0 18px}.ds-primary:hover,.ds-primary:active{background:#4326c4}"
+    },
+    {
+      "name": "Elegir archivo",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Permite usar un archivo del dispositivo.",
+      "html": "<button type=\"button\" class=\"ds-button ds-secondary\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4\"/></svg>Elegir archivo</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;gap:8px;min-height:44px;min-width:44px;border:0;border-radius:10px;cursor:pointer;font:750 .92rem/1.55 Manrope,sans-serif}.ds-button:focus-visible{outline:3px solid #8065ff;outline-offset:3px}.ds-button:disabled{opacity:.57;pointer-events:none;cursor:default}.ds-secondary{padding:0 16px;color:var(--violet-ink,#4a32bb);background:var(--wash,#eeebff)}.ds-secondary:hover,.ds-secondary:active{background:#dfd9ff}"
+    },
+    {
+      "name": "Eliminar video",
+      "kind": "button",
+      "refersTo": "button-clear",
+      "description": "Descarta el video cargado.",
+      "html": "<button type=\"button\" class=\"ds-button ds-clear\">Eliminar video</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;gap:8px;min-height:44px;min-width:44px;border:0;border-radius:10px;cursor:pointer;font:750 .92rem/1.55 Manrope,sans-serif}.ds-button:focus-visible{outline:3px solid #8065ff;outline-offset:3px}.ds-button:disabled{opacity:.57;pointer-events:none;cursor:default}.ds-clear{background:white;padding:0 12px;color:var(--muted,#615f74)}.ds-clear:hover,.ds-clear:active{color:#992749}"
+    },
+    {
+      "name": "Ver prompt de este momento",
+      "kind": "button",
+      "refersTo": "button-study",
+      "description": "Abre el intervalo alrededor de una técnica.",
+      "html": "<button type=\"button\" class=\"ds-button ds-study\">Ver prompt de este momento</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;gap:8px;min-height:44px;min-width:44px;border:0;border-radius:10px;cursor:pointer;font:750 .92rem/1.55 Manrope,sans-serif}.ds-button:focus-visible{outline:3px solid #8065ff;outline-offset:3px}.ds-button:disabled{opacity:.57;pointer-events:none;cursor:default}.ds-study{background:none;padding:0;color:var(--violet-ink,#4a32bb)}.ds-study:hover,.ds-study:active{text-decoration:underline}"
+    },
+    {
+      "name": "Enlace",
+      "kind": "input",
+      "refersTo": "link-form",
+      "description": "Agrupa el enlace y la acción de análisis.",
+      "html": "<div class=\"ds-form\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-2 2M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l2-2\"/></svg><input class=\"ds-url\" type=\"url\" aria-label=\"Enlace al video\" placeholder=\"Pegá un enlace directo al video\"><button type=\"button\" class=\"ds-button ds-primary\">Analizar<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16m-7-7 7 7-7 7\"/></svg></button></div>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;gap:8px;min-height:44px;min-width:44px;border:0;border-radius:10px;cursor:pointer;font:750 .92rem/1.55 Manrope,sans-serif}.ds-button:focus-visible{outline:3px solid #8065ff;outline-offset:3px}.ds-button:disabled{opacity:.57;pointer-events:none;cursor:default}.ds-primary{background:var(--violet,#593edd);color:white;padding:0 18px}.ds-primary:hover,.ds-primary:active{background:#4326c4}.ds-form{display:flex;align-items:center;gap:14px;padding:9px 9px 9px 24px;background:white;color:var(--muted,#615f74);border-radius:16px;box-shadow:0 6px 26px #30266510, 0 1px 5px #3026651c}.ds-form:focus-within{outline:3px solid #8065ff;outline-offset:3px}.ds-form>svg{width:23px;height:23px}.ds-url{flex:1;min-width:0;min-height:48px;background:none;border:0;padding:0;outline:none;font:500 1.05rem/1.55 Manrope,sans-serif;color:var(--ink,#211f34)}.ds-url::placeholder{color:#716e83;opacity:1}.ds-form .ds-primary{font-size:1rem;min-height:52px;padding:0 24px;gap:14px}@media(max-width:630px){.ds-form{display:grid;grid-template-columns:20px 1fr;padding:10px;gap:7px 12px}.ds-form .ds-primary{grid-column:1/-1;min-height:48px}.ds-url{font-size:1rem;width:100%}}"
+    },
+    {
+      "name": "Análisis",
+      "kind": "nav",
+      "refersTo": "tab-selected",
+      "description": "Muestra una vista del análisis a la vez.",
+      "html": "<div class=\"ds-tabs\" role=\"group\" aria-label=\"Análisis\"><button type=\"button\" class=\"ds-button\" aria-pressed=\"true\">Técnicas</button><button type=\"button\" class=\"ds-button\" aria-pressed=\"false\">Transcripción</button><button type=\"button\" class=\"ds-button\" aria-pressed=\"false\">Prompt</button></div>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;gap:8px;min-height:44px;min-width:44px;border:0;border-radius:10px;cursor:pointer;font:750 .92rem/1.55 Manrope,sans-serif}.ds-button:focus-visible{outline:3px solid #8065ff;outline-offset:3px}.ds-button:disabled{opacity:.57;pointer-events:none;cursor:default}.ds-tabs{display:flex;background:white;padding:6px;gap:2px;border-bottom:1px solid var(--line,#deddea)}.ds-tabs .ds-button{flex:1;padding:0 8px;background:none;color:var(--muted,#615f74)}.ds-tabs .ds-button[aria-pressed=\"true\"]{color:var(--violet-ink,#4a32bb);background:var(--wash,#eeebff)}@media(max-width:630px){.ds-tabs .ds-button{padding:0 3px;font-size:.83rem}}"
+    },
+    {
+      "name": "Tiempo de la técnica",
+      "kind": "chip",
+      "refersTo": "event-time",
+      "description": "Conserva el color de la marca en la tira.",
+      "html": "<time class=\"ds-time\" datetime=\"PT3S\">00:03</time>",
+      "css": ".ds-time{display:table;margin-top:4px;padding:1px 6px;border-radius:4px;font:750 .78rem/1.55 Manrope,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink,#211f34);background:var(--mark,#c0afff)}"
+    },
+    {
+      "name": "Intervalo",
+      "kind": "input",
+      "refersTo": "interval-field",
+      "description": "Delimita la selección en segundos.",
+      "html": "<div class=\"ds-range\"><label>Desde<input class=\"ds-value\" type=\"number\" min=\"0\" step=\"0.001\" value=\"0\"></label><label>Hasta<input class=\"ds-value\" type=\"number\" min=\"0\" step=\"0.001\" value=\"4\"></label></div>",
+      "css": ".ds-range{display:flex;gap:12px;color:var(--ink,#211f34);font:700 .94rem/1.55 Manrope,sans-serif}.ds-range label{min-width:0;flex:1}.ds-value{box-sizing:border-box;width:100%;display:block;font:inherit;font-size:1rem;color:inherit;font-variant-numeric:tabular-nums;border:1px solid #a6a3ba;border-radius:8px;padding:9px;margin:5px 0;background:none}.ds-value:focus-visible{outline:3px solid #8065ff;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Guion de rodaje",
+    "overview": "El enlace ocupa el centro de la página. La persona pega la dirección, lee qué admite su edición de ClipKit y elige Analizar. Cuatro fotogramas del ejemplo muestran cómo se lee una secuencia.\n\nEn el estudio, cada técnica tiene una hora y una imagen. Al abrirla, el reproductor salta a ese momento. El prompt usa tiempos relativos al inicio de la selección para recrear el ritmo con otras tomas.",
+    "keyCharacteristics": [
+      "Papel claro y tinta oscura.",
+      "Acciones principales en violeta.",
+      "Fotogramas reales y tiempos alineados."
+    ],
+    "rules": [
+      {
+        "name": "The Sequence Rule",
+        "body": "Repetí lavanda, menta, ámbar y rosa en orden de aparición. La marca en la tira y el tiempo de la técnica correspondiente comparten color.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do — Mantené los controles táctiles de al menos 44px y el foco visible.",
+      "Do — Conservá el crédito de la fuente junto al ejemplo."
+    ],
+    "donts": [
+      "Don't — Evitá asignar significados fijos a los colores de la secuencia.",
+      "Don't — Evitá presentar una técnica estimada como un hecho confirmado."
+    ]
+  }
+}

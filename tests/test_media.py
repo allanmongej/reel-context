@@ -8,7 +8,7 @@ import unittest
 import wave
 from pathlib import Path
 
-from reel_context.cli import main
+from clipkit_video.cli import main
 
 
 class MediaTest(unittest.TestCase):

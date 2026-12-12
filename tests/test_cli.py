@@ -8,8 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from reel_context.cli import ToolError, main
-
+from clipkit_video.cli import ToolError, main
 
 TRANSCRIPTION = {
     "engine": "openai-whisper",
@@ -35,7 +34,7 @@ class CLITest(unittest.TestCase):
             code = main(list(args))
         return code, stdout.getvalue(), stderr.getvalue()
 
-    @patch("reel_context.cli.transcribe_media", return_value=TRANSCRIPTION)
+    @patch("clipkit_video.media.transcribe_media", return_value=TRANSCRIPTION)
     def test_local_file_produces_json_with_source_and_saves_to_requested_path(self, inference):
         destination = self.root / "ideas" / "referencia.json"
         code, stdout, stderr = self.invoke("transcribe", str(self.media), "--output", str(destination))
@@ -47,7 +46,7 @@ class CLITest(unittest.TestCase):
         self.assertEqual(json.loads(destination.read_text()), result)
         inference.assert_called_once()
 
-    @patch("reel_context.cli.transcribe_media", return_value=TRANSCRIPTION)
+    @patch("clipkit_video.media.transcribe_media", return_value=TRANSCRIPTION)
     def test_existing_destination_is_preserved_before_inference(self, inference):
         destination = self.root / "idea.json"
         destination.write_text("mi borrador manual")
@@ -58,7 +57,7 @@ class CLITest(unittest.TestCase):
         self.assertEqual(destination.read_text(), "mi borrador manual")
         inference.assert_not_called()
 
-    @patch("reel_context.cli.transcribe_media", return_value=TRANSCRIPTION)
+    @patch("clipkit_video.media.transcribe_media", return_value=TRANSCRIPTION)
     def test_missing_input_does_not_create_output(self, inference):
         destination = self.root / "result.json"
         code, stdout, stderr = self.invoke("transcribe", str(self.root / "missing.mp4"), "--output", str(destination))
@@ -68,7 +67,7 @@ class CLITest(unittest.TestCase):
         self.assertFalse(destination.exists())
         inference.assert_not_called()
 
-    @patch("reel_context.cli.transcribe_media", return_value=TRANSCRIPTION)
+    @patch("clipkit_video.media.transcribe_media", return_value=TRANSCRIPTION)
     def test_invalid_output_parent_fails_before_inference(self, inference):
         parent = self.root / "not-a-directory"
         parent.write_text("preserve me")
@@ -79,7 +78,7 @@ class CLITest(unittest.TestCase):
         self.assertEqual(parent.read_text(), "preserve me")
         inference.assert_not_called()
 
-    @patch("reel_context.cli.transcribe_media", return_value={**TRANSCRIPTION, "text": "  ", "segments": []})
+    @patch("clipkit_video.media.transcribe_media", return_value={**TRANSCRIPTION, "text": "  ", "segments": []})
     def test_no_speech_is_an_error_and_is_not_saved(self, inference):
         destination = self.root / "result.json"
         code, stdout, stderr = self.invoke("transcribe", str(self.media), "--output", str(destination))
@@ -88,7 +87,7 @@ class CLITest(unittest.TestCase):
         self.assertEqual(json.loads(stderr)["error"]["code"], "no_speech")
         self.assertFalse(destination.exists())
 
-    @patch("reel_context.cli.transcribe_media", side_effect=ToolError("invalid_media", "No se pudo leer el audio."))
+    @patch("clipkit_video.media.transcribe_media", side_effect=ToolError("invalid_media", "No se pudo leer el audio."))
     def test_inference_failure_is_json_on_stderr_without_a_partial_output(self, inference):
         destination = self.root / "result.json"
         code, stdout, stderr = self.invoke("transcribe", str(self.media), "--output", str(destination))
@@ -97,7 +96,7 @@ class CLITest(unittest.TestCase):
         self.assertEqual(json.loads(stderr)["error"]["code"], "invalid_media")
         self.assertFalse(destination.exists())
 
-    @patch("reel_context.cli.transcribe_media")
+    @patch("clipkit_video.media.transcribe_media")
     def test_library_stdout_is_redirected_and_unspecified_output_saves_nothing(self, inference):
         def recognize(*args, **kwargs):
             print("library progress")
@@ -109,8 +108,8 @@ class CLITest(unittest.TestCase):
         self.assertIn("library progress", stderr)
         self.assertEqual(list(self.root.iterdir()), [self.media])
 
-    @patch("reel_context.cli.download_media", side_effect=ToolError("download_failed", "Instagram no permitió la descarga."))
-    @patch("reel_context.cli.transcribe_media", return_value=TRANSCRIPTION)
+    @patch("clipkit_video.media.download_media", side_effect=ToolError("download_failed", "Instagram no permitió la descarga."))
+    @patch("clipkit_video.media.transcribe_media", return_value=TRANSCRIPTION)
     def test_download_failure_never_runs_inference_or_saves_a_result(self, inference, download):
         destination = self.root / "result.json"
         code, stdout, stderr = self.invoke("transcribe", "https://www.instagram.com/reel/example/", "--output", str(destination))
@@ -120,8 +119,8 @@ class CLITest(unittest.TestCase):
         self.assertFalse(destination.exists())
         inference.assert_not_called()
 
-    @patch("reel_context.cli.download_media")
-    @patch("reel_context.cli.transcribe_media", return_value=TRANSCRIPTION)
+    @patch("clipkit_video.media.download_media")
+    @patch("clipkit_video.media.transcribe_media", return_value=TRANSCRIPTION)
     def test_url_retains_attribution_and_cleans_downloaded_media(self, inference, download):
         temporary_paths = []
         def obtain(url, directory, cookies):
@@ -139,8 +138,8 @@ class CLITest(unittest.TestCase):
         self.assertTrue(temporary_paths)
         self.assertTrue(all(not path.exists() for path in temporary_paths))
 
-    @patch("reel_context.cli.download_media")
-    @patch("reel_context.cli.transcribe_media")
+    @patch("clipkit_video.media.download_media")
+    @patch("clipkit_video.media.transcribe_media")
     def test_non_http_uri_is_rejected(self, inference, download):
         code, stdout, stderr = self.invoke("transcribe", "ftp://example.com/video.mp4")
         self.assertEqual(code, 2)
@@ -149,7 +148,7 @@ class CLITest(unittest.TestCase):
         download.assert_not_called()
         inference.assert_not_called()
 
-    @patch("reel_context.cli.download_media", side_effect=ToolError("download_failed", "Proveedor no disponible."))
+    @patch("clipkit_video.media.download_media", side_effect=ToolError("download_failed", "Proveedor no disponible."))
     def test_long_url_is_not_treated_as_a_filesystem_path(self, download):
         url = "https://www.instagram.com/reel/example/?tracking=" + "x" * 2000
         code, stdout, stderr = self.invoke("transcribe", url)
@@ -158,7 +157,7 @@ class CLITest(unittest.TestCase):
         self.assertEqual(json.loads(stderr)["error"]["code"], "download_failed")
         self.assertEqual(download.call_args.args[0], url)
 
-    @patch("reel_context.cli.transcribe_media")
+    @patch("clipkit_video.media.transcribe_media")
     def test_destination_created_during_inference_is_preserved(self, inference):
         destination = self.root / "idea.json"
         def recognize(*args, **kwargs):

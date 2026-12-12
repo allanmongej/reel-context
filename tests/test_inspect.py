@@ -12,9 +12,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import imageio_ffmpeg
-
-from reel_context.cli import ToolError, main
 from test_cli import TRANSCRIPTION
+
+from clipkit_video.cli import ToolError, main
 
 
 class InspectTest(unittest.TestCase):
@@ -53,7 +53,7 @@ class InspectTest(unittest.TestCase):
             code = main(list(args))
         return code, stdout.getvalue(), stderr.getvalue()
 
-    @patch("reel_context.cli.transcribe_media", return_value=TRANSCRIPTION)
+    @patch("clipkit_video.media.transcribe_media", return_value=TRANSCRIPTION)
     def test_full_inspection_saves_real_visual_evidence_and_manifest(self, inference):
         code, stdout, stderr = self.invoke("inspect", str(self.video), "--output-dir", str(self.destination))
         self.assertEqual(code, 0, stderr)
@@ -65,6 +65,8 @@ class InspectTest(unittest.TestCase):
         self.assertAlmostEqual(visual["duration_seconds"], 4.0, places=1)
         self.assertEqual((visual["width"], visual["height"]), (160, 240))
         self.assertTrue(any(abs(time - 2.0) < 0.11 for time in visual["scene_candidates"]))
+        self.assertEqual(visual["techniques"][0]["kind"], "cut")
+        self.assertAlmostEqual(visual["techniques"][0]["time"], 2, delta=.1)
         self.assertGreaterEqual(len(visual["frames"]), 2)
         for frame in visual["frames"]:
             self.assertTrue(0 <= frame["time"] < 4.0)
@@ -91,7 +93,7 @@ class InspectTest(unittest.TestCase):
             self.assertEqual(len(sequence["frame_times"]), 4)
         self.assertEqual(sorted(path.name for path in self.root.iterdir()), ["inspection"])
 
-    @patch("reel_context.cli.transcribe_media")
+    @patch("clipkit_video.media.transcribe_media")
     def test_existing_directory_preserved_before_processing(self, inference):
         self.destination.mkdir()
         draft = self.destination / "draft.md"
@@ -103,7 +105,7 @@ class InspectTest(unittest.TestCase):
         self.assertEqual(draft.read_text(), "mi idea manual")
         inference.assert_not_called()
 
-    @patch("reel_context.cli.transcribe_media")
+    @patch("clipkit_video.media.transcribe_media")
     def test_destination_created_during_work_preserved(self, inference):
         def recognize(*args, **kwargs):
             self.destination.mkdir()
@@ -117,7 +119,7 @@ class InspectTest(unittest.TestCase):
         self.assertEqual((self.destination / "draft.md").read_text(), "idea creada mientras trabajabas")
         self.assertEqual(sorted(path.name for path in self.root.iterdir()), ["inspection"])
 
-    @patch("reel_context.cli.transcribe_media")
+    @patch("clipkit_video.media.transcribe_media")
     def test_silent_video_keeps_visuals_without_inventing_words(self, inference):
         code, stdout, stderr = self.invoke("inspect", str(self.silent_video), "--output-dir", str(self.destination))
         self.assertEqual(code, 0, stderr)
@@ -128,7 +130,7 @@ class InspectTest(unittest.TestCase):
         self.assertTrue(result["visual"]["frames"])
         inference.assert_not_called()
 
-    @patch("reel_context.cli.transcribe_media")
+    @patch("clipkit_video.media.transcribe_media")
     def test_audio_only_is_rejected_without_partial_artifacts(self, inference):
         audio = self.root / "audio.wav"
         with wave.open(str(audio), "wb") as handle:
@@ -143,7 +145,7 @@ class InspectTest(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()), [audio])
         inference.assert_not_called()
 
-    @patch("reel_context.cli.transcribe_media", side_effect=ToolError("transcription_failed", "Modelo no disponible."))
+    @patch("clipkit_video.media.transcribe_media", side_effect=ToolError("transcription_failed", "Modelo no disponible."))
     def test_failed_inference_cleans_staged_visuals_without_publishing(self, inference):
         code, stdout, stderr = self.invoke("inspect", str(self.video), "--output-dir", str(self.destination))
         self.assertEqual(code, 2)
@@ -151,7 +153,7 @@ class InspectTest(unittest.TestCase):
         self.assertEqual(json.loads(stderr.splitlines()[-1])["error"]["code"], "transcription_failed")
         self.assertEqual(list(self.root.iterdir()), [])
 
-    @patch("reel_context.cli.transcribe_media", return_value={**TRANSCRIPTION, "text": "", "segments": []})
+    @patch("clipkit_video.media.transcribe_media", return_value={**TRANSCRIPTION, "text": "", "segments": []})
     def test_no_speech_still_returns_visual_reference(self, inference):
         code, stdout, stderr = self.invoke("inspect", str(self.video), "--output-dir", str(self.destination))
         self.assertEqual(code, 0, stderr)
@@ -160,7 +162,7 @@ class InspectTest(unittest.TestCase):
         self.assertEqual(result["transcription"]["text"], "")
         self.assertTrue(Path(result["visual"]["video_path"]).is_file())
 
-    @patch("reel_context.cli.transcribe_media", return_value=TRANSCRIPTION)
+    @patch("clipkit_video.media.transcribe_media", return_value=TRANSCRIPTION)
     def test_partial_save_rolls_back_only_own_files_and_preserves_manual_work(self, inference):
         real_link = os.link
         count = 0
@@ -171,7 +173,7 @@ class InspectTest(unittest.TestCase):
                 (self.destination / "draft.md").write_text("borrador de otro agente")
                 raise OSError("disk full")
             real_link(source, target)
-        with patch("reel_context.cli.os.link", side_effect=save):
+        with patch("clipkit_video.cli.os.link", side_effect=save):
             code, stdout, stderr = self.invoke("inspect", str(self.video), "--output-dir", str(self.destination))
         self.assertEqual(code, 2)
         self.assertEqual(stdout, "")
@@ -180,8 +182,8 @@ class InspectTest(unittest.TestCase):
         self.assertEqual((self.destination / "draft.md").read_text(), "borrador de otro agente")
         self.assertEqual(sorted(path.name for path in self.root.iterdir()), ["inspection"])
 
-    @patch("reel_context.cli.download_media")
-    @patch("reel_context.cli.transcribe_media", return_value=TRANSCRIPTION)
+    @patch("clipkit_video.media.download_media")
+    @patch("clipkit_video.media.transcribe_media", return_value=TRANSCRIPTION)
     def test_url_requests_video_and_keeps_it_after_download_cleanup(self, inference, download):
         temporary_paths = []
         def obtain(url, directory, cookies, *, video=False):

@@ -1,11 +1,11 @@
 ---
 name: media-to-content
-description: "Transcribe audio or inspect a video's visual concept with the Reel Context CLI and local Whisper/FFmpeg, then extract ideas or draft scripts and copy according to the user's instructions and chosen destination. Use for media references, backgrounds, products, movement, editing, and content inspiration."
+description: "Transcribe audio or inspect a video's visual concept with the ClipKit CLI and local Whisper/FFmpeg, then extract ideas or draft scripts and copy according to the user's instructions and chosen destination. Use for media references, backgrounds, products, movement, editing, and content inspiration."
 ---
 
 # Media to Content
 
-Use the Reel Context CLI to turn shared media into a usable reference. The CLI downloads
+Use the ClipKit CLI to turn shared media into a usable reference. The CLI downloads
 with yt-dlp, transcribes with OpenAI Whisper locally, and prepares visual evidence
 with FFmpeg. You, the consuming agent,
 interpret the reference, combine it with the user's thoughts, and create the
@@ -14,7 +14,7 @@ requested idea, script, or copy. No additional AI API is required by the CLI.
 ## Choose the command
 
 Resolve the project root from this skill: it is three directory levels above the
-folder containing `SKILL.md`. The launcher is `<project-root>/bin/reel-context`; use its
+folder containing `SKILL.md`. The launcher is `<project-root>/bin/clipkit-video`; use its
 resolved absolute path when working from another directory. Read the
 [project README](../../../README.md) when setup, model selection,
 authentication, or the complete JSON contract is needed.
@@ -22,8 +22,8 @@ authentication, or the complete JSON contract is needed.
 From the project root:
 
 ```sh
-bin/reel-context transcribe 'URL_OR_LOCAL_FILE' --language es
-bin/reel-context inspect 'VIDEO_URL_OR_LOCAL_FILE' --language es --output-dir '/chosen/path/reference-001'
+bin/clipkit-video transcribe 'URL_OR_LOCAL_FILE' --language es
+bin/clipkit-video inspect 'VIDEO_URL_OR_LOCAL_FILE' --language es --output-dir '/chosen/path/reference-001'
 ```
 
 Use `transcribe` when speech is sufficient or the user only wants a transcript.
@@ -43,6 +43,8 @@ On exit `0`, parse stdout as one JSON object. Read:
 - `transcription.text` for the recognized speech.
 - `transcription.segments` for timestamps when selecting a specific idea or checking a passage.
 - With `inspect`, `visual` for saved frames, sequences, candidate scene changes and the full video.
+
+For clips up to five minutes, `visual.techniques` suggests edits based on brightness and color. Verify each hypothesis against the actual footage.
 
 For `inspect`, check `transcription.status`: `no_audio` or `no_speech` means the visual
 reference is available without a transcript. Do not invent speech to fill that gap.

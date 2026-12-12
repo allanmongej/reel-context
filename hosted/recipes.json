@@ -1,0 +1,22 @@
+{
+  "cut": [
+    "Corte directo",
+    "La imagen cambia de golpe entre dos muestras consecutivas.",
+    "Alineá el final del primer plano con el inicio del siguiente. Cortá sobre una acción y uní los clips sin transición."
+  ],
+  "fade-out": [
+    "Fundido a negro",
+    "La luminosidad disminuye gradualmente hasta casi negro.",
+    "Poné un fondo negro debajo del plano. Animá la opacidad del 100 % al 0 % durante el intervalo marcado."
+  ],
+  "fade-in": [
+    "Entrada desde negro",
+    "La imagen gana luz de forma progresiva desde negro.",
+    "Empezá con el clip sobre un fondo negro y subí su opacidad del 0 % al 100 % con dos fotogramas clave."
+  ],
+  "flash": [
+    "Destello",
+    "Un pico muy breve de luz separa dos imágenes más oscuras.",
+    "Superponé una capa blanca durante dos o tres cuadros. Subí la opacidad al centro y bajala enseguida."
+  ]
+}

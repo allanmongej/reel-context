@@ -1,4 +1,30 @@
-# Verificación inicial — 2026-10-08
+# ClipKit 0.2.0 — 2026-12-12
+
+En macOS arm64 con Python 3.12 se probaron las dos entradas de la web, el CLI y
+la distribución instalada en un entorno nuevo. Para reproducir la verificación:
+
+```sh
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m pip check
+uv build --wheel
+uvx --python 3.12 --from ./dist/clipkit_video-0.2.0-py3-none-any.whl clipkit-video web
+```
+
+- 28 pruebas. Incluyen video sintético con FFmpeg, cortes, fundidos, destello,
+  exportación acotada, texto externo, solicitudes de otros orígenes, lectura
+  parcial de video y limpieza. Las pruebas de red e inferencia se hicieron aparte.
+- Ejemplo incluido sin voz. El detector ubicó cortes a 3, 6 y 9,083 s y un fundido
+  desde 11,083 s. Al seleccionar el segundo corte se exportó el intervalo 4–8 s.
+- Se procesó desde el navegador el [video de NASA Johnson](https://www.instagram.com/reel/Dcea3BiPTBm/)
+  sin sesión, con seis candidatos y voz en inglés. Al elegir una frase a los
+  diez segundos el reproductor saltó a ese momento. No se midió la exactitud
+  de la transcripción ni se probaron en vivo los demás proveedores.
+- Se revisaron escritorio, tablet y móvil en el navegador, con carga de archivo,
+  eliminación, navegación y exportación. No se probó hardware móvil físico.
+
+## Historial
+
+## Verificación inicial — 2026-10-08
 
 Primera versión instalada y ejecutada en macOS arm64, Python 3.12.14.
 Dependencias directas: yt-dlp 2026.8.19, openai-whisper 20250625 e
